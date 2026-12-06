@@ -36,6 +36,12 @@ docs/<feature>/waves/wave-<n>.md  task detail, only when waves apply
 - Never put feature docs at the `docs/` root.
 - Never create `docs/superpowers/` or `docs/specs/`.
 
+Index rules:
+
+- Add the row when the feature starts. Add the tasks link when `tasks.md`
+  exists.
+- The index status copies the status in `requirements.md`.
+
 ## 3. Order
 
 Write `requirements.md`, then `design.md`, then `tasks.md`.
@@ -77,6 +83,7 @@ Rules:
 - Wave order follows the dependency edges. A wave starts after its edges close.
 - Each task names one test step and one commit step.
 - Each task carries a markdown checkbox.
+- Keep each task on one line, even when the line is long.
 
 ```text
 docs/<feature>/waves/wave-1.md
