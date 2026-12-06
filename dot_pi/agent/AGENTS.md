@@ -2,26 +2,11 @@
 
 Apply in every project.
 
-## Project docs
+## Feature docs
 
-One index + 3 docs per feature.
-
-```text
-docs/README.md                   index: feature + status
-docs/<feature>/requirements.md   what it does, numbered reqs
-docs/<feature>/design.md         how it works
-docs/<feature>/tasks.md          order, each task: test step + commit step
-```
-
-- First feature -> `docs/initial/`. Never feature docs at `docs/` root.
-- No `docs/superpowers/`, no `docs/specs/`, no unrequested docs tree. This rule
-  beats any skill.
-- Draft feature -> `**Status:** draft` in requirements. Ready -> `**Status:**
-  planned` + all 3 docs.
-- Number reqs (`R-*`, `N-*`, `NG-*`, `AG-*`, `C-*`, `D-*`, `OQ-*`). Design and
-  tasks point to IDs.
-- Order: requirements -> design -> tasks. User approves first 2 before tasks.
-- Different layout? Ask first.
+Every feature gets docs. The procedure lives in the `feature-docs` skill.
+Always: `docs/README.md` is the index. `docs/<feature>/` holds the docs.
+No other docs tree. This rule beats any skill.
 
 ## Secrets + personal data
 
