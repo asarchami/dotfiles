@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "defaultProvider": "opencode-go",
   "defaultModel": "deepseek-v4.1-flash",
@@ -27,6 +27,14 @@
     "../../Projects/codescan/plugins/pi"
   ],
   "defaultThinkingLevel": "low",
+  "subagents": {
+    "defaultModel": "opencode-go/deepseek-v4.1-flash",
+    "agentOverrides": {
+      "reviewer": {
+        "model": "inherit"
+      }
+    }
+  },
   "observational-memory": {
     "model": {
       "provider": "opencode-go",
@@ -37,22 +45,22 @@
   "extensions": [],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-rtk-optimizer\",\"scope\":\"user\"}": "0.9.0",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.88.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.4.12",
-    "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.60.1",
-    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.69.3",
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.63.8",
-    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.1",
-    "{\"source\":\"npm:@narumitw/pi-worktree\",\"scope\":\"user\"}": "0.51.10",
-    "{\"source\":\"npm:@narumitw/pi-starship\",\"scope\":\"user\"}": "0.67.2",
-    "{\"source\":\"npm:@mrclrchtr/supi-code-intelligence\",\"scope\":\"user\"}": "11.4.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-ask-user\",\"scope\":\"user\"}": "11.4.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-context\",\"scope\":\"user\"}": "11.3.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-settings\",\"scope\":\"user\"}": "11.3.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-skills\",\"scope\":\"user\"}": "11.3.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-extras\",\"scope\":\"user\"}": "11.3.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-web\",\"scope\":\"user\"}": "11.4.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-prompt-suggestions\",\"scope\":\"user\"}": "11.4.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
+    "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.64.0",
+    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.0",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.65.0",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.12",
+    "{\"source\":\"npm:@narumitw/pi-worktree\",\"scope\":\"user\"}": "0.51.17",
+    "{\"source\":\"npm:@narumitw/pi-starship\",\"scope\":\"user\"}": "0.69.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-code-intelligence\",\"scope\":\"user\"}": "19.0.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-ask-user\",\"scope\":\"user\"}": "19.0.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-context\",\"scope\":\"user\"}": "19.0.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-settings\",\"scope\":\"user\"}": "19.0.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-skills\",\"scope\":\"user\"}": "19.0.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-extras\",\"scope\":\"user\"}": "19.0.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-web\",\"scope\":\"user\"}": "19.0.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-prompt-suggestions\",\"scope\":\"user\"}": "19.0.0",
     "{\"source\":\"npm:pi-context-tools\",\"scope\":\"user\"}": "0.1.1"
   }
 }
