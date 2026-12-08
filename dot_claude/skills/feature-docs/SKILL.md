@@ -1,0 +1,175 @@
+---
+name: feature-docs
+description: >
+  Plan a feature as short, resumable docs: docs/<feature>/requirements.md,
+  design.md, tasks.md, plus waves/wave-<n>.md for parallel work, indexed in
+  docs/README.md. Use whenever the user starts a feature, asks for a plan,
+  spec, requirements, design doc or task list, wants work split into parallel
+  waves, or resumes a half-done feature ("pick up where we left off"). Also
+  use when another skill (brainstorming, writing-plans) is about to write a
+  spec or plan: its output belongs in these docs, never in docs/superpowers/
+  or docs/specs/.
+---
+
+# Feature docs
+
+Each feature gets one index row and three short docs. The docs exist so the
+user can review a plan in a couple of minutes and so a fresh session can resume
+from the files alone, without chat history. Every rule below serves one of
+those two goals.
+
+## Layout
+
+```text
+docs/README.md                    index: feature | status | links
+docs/<feature>/requirements.md    what and why, numbered
+docs/<feature>/design.md          how, with decisions tied to requirements
+docs/<feature>/tasks.md           ordered tasks, or the wave index
+docs/<feature>/waves/wave-<n>.md  task lines, only when waves apply
+```
+
+- The first feature in a repo with no `docs/` goes in `docs/initial/`.
+- Feature docs never sit at the `docs/` root.
+- If the repo already has its own docs or ADR layout, follow it and tell the
+  user. A second tree beside it splits the truth in two.
+- Add the index row when the feature starts, with a link to requirements only.
+  Add more links as each doc appears. The status there copies the status line
+  in `requirements.md`.
+
+Templates for all three docs: [references/templates.md](references/templates.md).
+Read it before writing the first doc.
+
+## Order and approval
+
+1. Write `requirements.md` and `design.md`.
+2. Stop once for user review of both. This is the only planned interruption.
+3. Write `tasks.md` (and wave files) after approval.
+
+Status line in `requirements.md`: `draft` while being written or reviewed,
+`planned` when all three docs exist, `done` when every task is checked.
+
+## Questions: ask only what blocks, decide the rest
+
+Writing requirements surfaces many questions. Interrupting the user for each
+one stalls the work, and most have a defensible default. So sort every question
+into one of two buckets.
+
+**Ask now** when a wrong guess is expensive or not yours to make:
+
+- scope or user-visible behaviour the user clearly owns and hasn't stated
+- hard to reverse later: data formats, public APIs, migrations, deletions
+- security, privacy, cost, or anything touching other people or systems
+- two options with real trade-offs where the deciding fact is only in the
+  user's head
+- your default would contradict something the user said earlier
+
+Gather all blocking questions first, then ask them together in one
+`AskUserQuestion` call (up to 4, recommended option first). Don't drip them
+out one by one.
+
+**Decide and record** everything else: naming, file placement, library choice
+between near-equals, edge-case handling with an obvious convention, ordering.
+Pick what you'd defend in review and keep going.
+
+Every decided question goes in the **Decisions made for you** table at the end
+of `requirements.md`: the question, what you chose, one-line why. The user
+reviews them all at the approval stop and can override any row cheaply. When
+unsure which bucket a question belongs in, decide it and record it. A recorded
+decision costs the user one glance; a needless question costs a context switch.
+
+## Keep docs short
+
+Long docs get skimmed, and a skimmed plan isn't really reviewed. Aim for:
+
+- `requirements.md` under ~60 lines, `design.md` under ~100 lines.
+- One line per requirement. A requirement that needs a paragraph is two
+  requirements or belongs in design.
+- Only include sections that have entries. No empty headings, no "N/A".
+- Never restate: design cites `R-3` instead of repeating it; anti-goals are
+  failures you actually fear, not goals negated.
+- Prose only for the one-paragraph summary at the top and for design
+  mechanisms a table can't hold.
+
+If a doc runs long, the feature is probably two features. Say so.
+
+## IDs
+
+Number every item and cite IDs across docs so a reader can trace any task back
+to its reason.
+
+| Prefix | Meaning | Lives in |
+| --- | --- | --- |
+| `R-` | behaviour | requirements |
+| `N-` | quality attribute | requirements |
+| `NG-` | non-goal (out of scope) | requirements |
+| `AG-` | anti-goal (failure to prevent) | requirements |
+| `C-` | constraint | requirements |
+| `Q-` | question asked and answered by the user | requirements |
+| `A-` | decision made for the user (assumption) | requirements |
+| `D-` | design decision | design |
+
+## Waves
+
+A wave is a set of tasks that can run in parallel because they touch different
+files. Use `waves/wave-<n>.md` when either is true:
+
+- the feature has two or more parallel groups, or
+- `tasks.md` would pass 60 lines.
+
+Otherwise keep every task in `tasks.md`. Apply the two checks rather than
+judging the feature small.
+
+- Two tasks that touch one file go in different waves, so parallel agents
+  never collide.
+- `design.md` names the interfaces waves share before wave 1 starts, so
+  parallel agents build to the same contract.
+- A wave starts only after the waves it depends on are done.
+- One line per task, even when long. One line stays greppable for resume.
+
+```text
+- [ ] W1-T1 <task> | files: <paths> | test: <command> | commit: <type(scope): subject>
+```
+
+The `test` field is a command whose exit status proves the task, not a
+description. If a task deploys something, it names one target.
+
+## Dispatch
+
+For parallel waves, follow the `parallel-agent-waves` skill and use the Agent
+tool. From this skill, carry over:
+
+- one writer per file set; two agents never write one file
+- each agent gets its task line, file set, and test command as its success
+  signal
+- read each agent's diff before checking its box; a self-reported pass is not
+  evidence
+- do integration and wiring tasks yourself
+
+## Progress and resume
+
+Progress lives in the files so any session can pick up the work.
+
+- On resume, read `tasks.md` first, then the first wave with an unchecked
+  task. Start at the first unchecked task.
+- Flip the checkbox in the same commit as the task work. Batched flips leave
+  the files lying about what is done.
+- Never redo a task marked `[x]`. Trust the file over memory.
+- Write commit messages with the `commit-message` skill.
+
+Wave index lines in `tasks.md`, counts updated in the same commit:
+
+```text
+- [x] W1 3/3 [wave-1.md](waves/wave-1.md)
+- [ ] W2 1/4 [wave-2.md](waves/wave-2.md)
+```
+
+## Before reporting back
+
+Check, then tell the user briefly:
+
+- index row exists once, status matches `requirements.md`
+- IDs cited in design and tasks exist in requirements
+- wave decision follows the two checks
+- the next task you name is the first unchecked one
+- how many questions you asked vs decided, and point them at the
+  **Decisions made for you** table
