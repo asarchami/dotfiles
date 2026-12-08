@@ -18,6 +18,15 @@ Project-level `CLAUDE.md` files override anything here.
   line. Noticing an adjacent improvement is useful; performing it uninvited is
   the thing that gets interrupted. Say it, don't do it.
 
+## Feature docs
+
+- **Every feature gets docs, and they live in one place.** `docs/README.md` is
+  the index and `docs/<feature>/` holds the docs; the procedure is the
+  `feature-docs` skill. No other docs tree — not `docs/superpowers/`, not
+  `docs/specs/` — and this rule beats any skill that asks for one. Plugin
+  skills ship their own output paths and insist on them; two trees means a
+  fresh session resumes from the wrong plan.
+
 ## Committing
 
 - **Always invoke the `commit-message` skill before writing any commit message.**
