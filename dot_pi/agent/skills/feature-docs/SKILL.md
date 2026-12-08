@@ -85,20 +85,47 @@ reads the table at the approval stop and can change any row.
 Not sure which group? Decide and record. A recorded decision costs the user
 one look. A question costs the user a context switch.
 
-## 4. Keep docs short
+## 4. Size each doc to its job
 
-The user skims a long doc, and a skimmed plan gets no real review.
+Requirements stay short, so the user can review them fast. Design and tasks
+carry more context. A new session or a child must do the work without a new
+search of the code and without a guess at intent.
 
-- `requirements.md` under about 60 lines. `design.md` under about 100 lines.
+**requirements.md**: under about 60 lines.
+
 - One line for each requirement. A requirement that needs a paragraph is two
   requirements, or it belongs in design.
-- Write only sections with entries. No empty headings, no "N/A".
-- Do not repeat. Design cites `R-3` and does not copy it. An anti-goal is a
-  real failure you fear, not a goal turned around.
-- Prose only for the summary paragraph at the top and for a design mechanism
-  that a table cannot hold.
+- An anti-goal is a real failure you fear, not a goal turned around.
 
-A doc runs long: the feature is probably two features. Tell the user.
+**design.md**: about 100 to 200 lines. Scale it to the feature. It answers:
+
+- **Current state**: what exists today that the feature touches. Real paths,
+  functions, types, commands. Read the code first. A design from the request
+  alone guesses at the seams.
+- **Approach**: how it works, in the order things happen. Name the file for
+  each step. Prose or a numbered list is fine here.
+- **Data and interfaces**: the types, signatures, formats, flags, or config
+  keys that change. Write them as code.
+- **Edge cases and errors**: what happens on empty, missing, bad, or
+  concurrent input.
+- **Decisions**: each with its reason and the alternative it beat.
+- **Testing**: how each requirement is proven, as a command or a check.
+- **Risks**: what can break, and the guard or the rollback.
+
+**tasks.md and wave files**: one block for each task. The first line is the
+task line, for grep. Indented sub-bullets under it carry why, context, steps,
+done-when, and watch-outs. See the task block template. A child with only the
+block and the design sections it cites can finish the task.
+
+For all three docs:
+
+- Write only sections with entries. No empty headings, no "N/A".
+- Do not repeat. Cite `R-3` or `D-2`, do not copy it.
+- Context means facts the reader cannot get cheaply: paths, names, traps,
+  reasons. Not background the reader already knows.
+
+Design passes about 200 lines, or tasks pass about 15: the feature is
+probably two features. Tell the user.
 
 ## 5. ID scheme
 
@@ -124,7 +151,7 @@ different files.
 Use `waves/wave-<n>.md` when either check is true:
 
 - The feature has two or more parallel groups.
-- `tasks.md` passes 60 lines.
+- The feature has more than 8 tasks.
 
 Keep every task in `tasks.md` when both checks are false. Do not judge a
 feature small. Use the two checks.
@@ -136,11 +163,17 @@ Rules:
 - `design.md` names the interfaces that waves share, before wave 1 starts.
   Parallel children then build to one contract.
 - A wave starts after the waves it depends on are done.
-- Keep each task on one line, even when the line is long. One line stays
-  greppable for resume.
+- Each wave file says what works after the wave that did not work before.
+- Keep each task line on one line, even when the line is long. One line stays
+  greppable for resume. Detail goes in the indented sub-bullets under it.
 
 ```text
 - [ ] W1-T1 <task> | files: <paths> | test: <command> | commit: <type(scope): subject>
+  - Why: R-2, D-1
+  - Context: <what to read first>
+  - Steps: <numbered concrete changes>
+  - Done when: <observable result>
+  - Watch: <trap, if any>
 ```
 
 The `test` field is a command. Its exit status proves the task. A description
@@ -152,8 +185,8 @@ apply` with one path.
 Use `pi-subagents` for parallel tasks. Do not write your own dispatch code.
 
 - One writer for each file set. Two children never write one file.
-- Give each child its task line, its file set, and its test command as the
-  success signal.
+- Give each child its whole task block and the design sections it cites. The
+  test command is the success signal.
 - Read each child's diff before you check its box. A self-reported pass is not
   proof.
 - Do integration and wiring tasks yourself.
@@ -183,6 +216,8 @@ Before the final report, confirm:
 - The index has one row for the feature, and its status matches
   `requirements.md`.
 - Each ID in design and tasks exists in requirements.
+- Design covers current state, approach, edge cases, and testing.
+- Each task block has why, context, steps, and done-when.
 - The wave decision follows the two checks in section 6.
 - The next task you report is the first unchecked task.
 

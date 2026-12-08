@@ -77,20 +77,48 @@ reviews them all at the approval stop and can override any row cheaply. When
 unsure which bucket a question belongs in, decide it and record it. A recorded
 decision costs the user one glance; a needless question costs a context switch.
 
-## Keep docs short
+## Size each doc to its job
 
-Long docs get skimmed, and a skimmed plan isn't really reviewed. Aim for:
+Requirements stay terse so the user can review them fast. Design and tasks
+carry enough context that a fresh session or a subagent can do the work
+without re-exploring the codebase or guessing at intent.
 
-- `requirements.md` under ~60 lines, `design.md` under ~100 lines.
+**requirements.md**: under ~60 lines.
+
 - One line per requirement. A requirement that needs a paragraph is two
   requirements or belongs in design.
-- Only include sections that have entries. No empty headings, no "N/A".
-- Never restate: design cites `R-3` instead of repeating it; anti-goals are
-  failures you actually fear, not goals negated.
-- Prose only for the one-paragraph summary at the top and for design
-  mechanisms a table can't hold.
+- Anti-goals are failures you actually fear, not goals negated.
 
-If a doc runs long, the feature is probably two features. Say so.
+**design.md**: ~100-200 lines, scaled to the feature. It must answer:
+
+- **Current state**: what exists today that the feature touches. Real paths,
+  functions, types, commands. Read the code before writing this; a design
+  written from the request alone guesses at the seams.
+- **Approach**: how it works, in the order things happen, naming the file each
+  step lives in. Prose or a numbered list is fine here.
+- **Data and interfaces**: the types, signatures, formats, flags, or config
+  keys that change, as code.
+- **Edge cases and errors**: what happens on empty, missing, malformed, or
+  concurrent input.
+- **Decisions**: each with its reason and the alternative it beat.
+- **Testing**: how each requirement is proven, as a command or check.
+- **Risks**: what could break and the guard or rollback.
+
+**tasks.md and wave files**: one block per task. The first line is the
+greppable task line; indented sub-bullets under it carry why, context, steps,
+done-when, and watch-outs (see the task block template). Write each block so
+an agent given only that block and the design sections it cites could finish
+the task.
+
+For all three:
+
+- Only include sections that have entries. No empty headings, no "N/A".
+- Never restate: cite `R-3` or `D-2` instead of repeating it.
+- Context means facts the reader can't cheaply get: paths, names, gotchas,
+  reasons. Not background the reader already knows.
+
+If design passes ~200 lines or tasks pass ~15, the feature is probably two
+features. Say so.
 
 ## IDs
 
@@ -114,7 +142,7 @@ A wave is a set of tasks that can run in parallel because they touch different
 files. Use `waves/wave-<n>.md` when either is true:
 
 - the feature has two or more parallel groups, or
-- `tasks.md` would pass 60 lines.
+- the feature has more than 8 tasks.
 
 Otherwise keep every task in `tasks.md`. Apply the two checks rather than
 judging the feature small.
@@ -124,10 +152,17 @@ judging the feature small.
 - `design.md` names the interfaces waves share before wave 1 starts, so
   parallel agents build to the same contract.
 - A wave starts only after the waves it depends on are done.
-- One line per task, even when long. One line stays greppable for resume.
+- Each wave file says what works after the wave that didn't before.
+- The task line stays on one line, even when long. One line stays greppable
+  for resume. Detail goes in the indented sub-bullets beneath it.
 
 ```text
 - [ ] W1-T1 <task> | files: <paths> | test: <command> | commit: <type(scope): subject>
+  - Why: R-2, D-1
+  - Context: <what to read first>
+  - Steps: <numbered concrete changes>
+  - Done when: <observable result>
+  - Watch: <gotcha, if any>
 ```
 
 The `test` field is a command whose exit status proves the task, not a
@@ -139,8 +174,8 @@ For parallel waves, follow the `parallel-agent-waves` skill and use the Agent
 tool. From this skill, carry over:
 
 - one writer per file set; two agents never write one file
-- each agent gets its task line, file set, and test command as its success
-  signal
+- each agent gets its whole task block plus the design sections it cites,
+  with the test command as its success signal
 - read each agent's diff before checking its box; a self-reported pass is not
   evidence
 - do integration and wiring tasks yourself
@@ -169,6 +204,8 @@ Check, then tell the user briefly:
 
 - index row exists once, status matches `requirements.md`
 - IDs cited in design and tasks exist in requirements
+- design covers current state, approach, edge cases, and testing
+- every task block has why, context, steps, and done-when
 - wave decision follows the two checks
 - the next task you name is the first unchecked one
 - how many questions you asked vs decided, and point them at the
