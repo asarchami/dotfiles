@@ -18,13 +18,22 @@ Project-level `CLAUDE.md` files override anything here.
   line. Noticing an adjacent improvement is useful; performing it uninvited is
   the thing that gets interrupted. Say it, don't do it.
 
+## Feature docs
+
+- **Every feature gets docs, and they live in one place.** `docs/README.md` is
+  the index and `docs/<feature>/` holds the docs; the procedure is the
+  `feature-docs` skill. No other docs tree — not `docs/superpowers/`, not
+  `docs/specs/` — and this rule beats any skill that asks for one. Plugin
+  skills ship their own output paths and insist on them; two trees means a
+  fresh session resumes from the wrong plan.
+
 ## Committing
 
 - **Always invoke the `commit-message` skill before writing any commit message.**
   Every commit, every project, no exceptions — including single-file commits,
   amends, and commits made as an incidental step in a larger task. Do not compose
   a message from memory of the convention; the skill is the convention. It is
-  vendored from `moodysanalytics/ma-skills` and mirrors what commitlint
+  vendored from an internal skills repository and mirrors what commitlint
   (`@commitlint/config-conventional`) actually enforces, so a message written
   without it is a message that may fail CI.
 
