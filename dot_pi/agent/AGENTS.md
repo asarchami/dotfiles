@@ -4,7 +4,8 @@ Apply in every project.
 
 ## Feature docs
 
-Every feature gets docs. The procedure lives in the `feature-docs` skill.
+Every feature gets docs and a `feat/<feature>` branch. The procedure lives in
+the `feature-docs` skill.
 Always: `docs/README.md` is the index. `docs/<feature>/` holds the docs.
 No other docs tree. This rule beats any skill.
 

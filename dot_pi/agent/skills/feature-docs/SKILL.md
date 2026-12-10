@@ -48,6 +48,7 @@ before you write the first doc.
 
 ## 2. Order and approval
 
+0. Put the work on its own branch before you write any doc. See section 2a.
 1. Write `requirements.md` and `design.md`.
 2. Stop one time. The user reviews both docs. This is the only planned stop.
 3. Write `tasks.md` and the wave files after approval.
@@ -57,6 +58,17 @@ Status line in `requirements.md`:
 - `draft` while you write or the user reviews.
 - `planned` when all three docs exist.
 - `done` when every task carries `[x]`.
+
+## 2a. Branch first
+
+- Name the branch `feat/<feature>`. It matches `docs/<feature>/`.
+- Pull the default branch up to date, then branch from it.
+- You are already on a non-default branch: keep it and tell the user. Do not
+  put a second feature branch on top.
+- The tree has uncommitted changes: stop and ask before you switch. Do not
+  stash or discard them.
+- You resume a feature: switch to its `feat/<feature>` branch. Do not make a
+  new one.
 
 ## 3. Questions: ask what blocks, decide the rest
 
@@ -196,8 +208,8 @@ Use `pi-subagents` for parallel tasks. Do not write your own dispatch code.
 
 Progress lives in the files, so any session can continue the work.
 
-- On resume, read `tasks.md` first, then the first wave with an unchecked task.
-  Start at the first unchecked task.
+- On resume, switch to the feature branch. Then read `tasks.md`, then the
+  first wave with an unchecked task. Start at the first unchecked task.
 - Flip the checkbox in the same commit as the task work. Batched flips make
   the files lie about what is done.
 - Do not repeat a task that carries `[x]`. Check the file, not your memory.
@@ -213,6 +225,7 @@ Wave index lines in `tasks.md`. Update the counts in the same commit:
 
 Before the final report, confirm:
 
+- The work is on `feat/<feature>`, not on the default branch.
 - The index has one row for the feature, and its status matches
   `requirements.md`.
 - Each ID in design and tasks exists in requirements.

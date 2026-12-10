@@ -27,6 +27,12 @@ Project-level `CLAUDE.md` files override anything here.
   skills ship their own output paths and insist on them; two trees means a
   fresh session resumes from the wrong plan.
 
+- **Starting a feature means starting a branch.** Before the first doc is
+  written, branch `feat/<feature>` off an up-to-date default branch, so the
+  docs and every commit after them land off `main`. "Commit early and often"
+  on the default branch turns a half-built feature into shared history that
+  has to be reverted rather than simply abandoned.
+
 ## Committing
 
 - **Always invoke the `commit-message` skill before writing any commit message.**

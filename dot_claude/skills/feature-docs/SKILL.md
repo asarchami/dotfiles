@@ -39,6 +39,19 @@ docs/<feature>/waves/wave-<n>.md  task lines, only when waves apply
 Templates for all three docs: [references/templates.md](references/templates.md).
 Read it before writing the first doc.
 
+## Branch first
+
+Before writing any doc for a new feature, put the work on its own branch.
+
+- Name it `feat/<feature>`, matching `docs/<feature>/`.
+- Branch from the default branch after pulling it up to date.
+- Already on a non-default branch: keep it and tell the user. Don't stack a
+  second feature branch on top.
+- Uncommitted changes in the tree: stop and ask before switching. Never stash
+  or discard them yourself.
+- Resuming a feature: switch to its existing `feat/<feature>` branch instead
+  of creating one.
+
 ## Order and approval
 
 1. Write `requirements.md` and `design.md`.
@@ -184,8 +197,8 @@ tool. From this skill, carry over:
 
 Progress lives in the files so any session can pick up the work.
 
-- On resume, read `tasks.md` first, then the first wave with an unchecked
-  task. Start at the first unchecked task.
+- On resume, check out the feature's branch, then read `tasks.md`, then the
+  first wave with an unchecked task. Start at the first unchecked task.
 - Flip the checkbox in the same commit as the task work. Batched flips leave
   the files lying about what is done.
 - Never redo a task marked `[x]`. Trust the file over memory.
@@ -202,6 +215,7 @@ Wave index lines in `tasks.md`, counts updated in the same commit:
 
 Check, then tell the user briefly:
 
+- work is on `feat/<feature>`, not the default branch
 - index row exists once, status matches `requirements.md`
 - IDs cited in design and tasks exist in requirements
 - design covers current state, approach, edge cases, and testing
