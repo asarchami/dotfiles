@@ -183,8 +183,12 @@ description. If a task deploys something, it names one target.
 
 ## Dispatch
 
-For parallel waves, follow the `parallel-agent-waves` skill and use the Agent
-tool. From this skill, carry over:
+Implement every task through the Agent tool with `model: "sonnet"`, whether
+it sits in a wave or in `tasks.md`. The main session stays on its own model
+for orchestration, review, and wiring.
+
+For parallel waves, follow the `parallel-agent-waves` skill. From this skill,
+carry over:
 
 - one writer per file set; two agents never write one file
 - each agent gets its whole task block plus the design sections it cites,
