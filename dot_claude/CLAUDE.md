@@ -61,9 +61,5 @@ on purpose: a bare imperative gets rationalized around. Project-level
   produces taste. Add an anti-gaming rule: one agent cleared duplication
   findings just by rewording the hashed lines.
 
-- **Implementation subagents run on Sonnet.** Pass `model: "sonnet"` to every
-  Agent call that writes code. Planning, review, and wiring stay in the main
-  session.
-
 - **Do integration and wiring yourself.** Orchestration, CLI flags, UI state.
   Every escaped bug across four phases of one build was at these seams.
