@@ -181,34 +181,11 @@ judging the feature small.
 The `test` field is a command whose exit status proves the task, not a
 description. If a task deploys something, it names one target.
 
-## Dispatch
+## Implementation
 
-Implement every task through the Agent tool with `model: "sonnet"`, whether
-it sits in a wave or in `tasks.md`. The main session stays on its own model
-for orchestration, review, and wiring.
-
-For parallel waves, follow the `parallel-agent-waves` skill. From this skill,
-carry over:
-
-- one writer per file set; two agents never write one file
-- each agent gets its whole task block plus the design sections it cites,
-  with the test command as its success signal
-- read each agent's diff before checking its box; a self-reported pass is not
-  evidence
-- do integration and wiring tasks yourself
-
-## Progress and resume
-
-Progress lives in the files so any session can pick up the work.
-
-- On resume, check out the feature's branch, then read `tasks.md`, then the
-  first wave with an unchecked task. Start at the first unchecked task.
-- Flip the checkbox in the same commit as the task work. Batched flips leave
-  the files lying about what is done.
-- Never redo a task marked `[x]`. Trust the file over memory.
-- Write commit messages with the `commit-message` skill.
-
-Wave index lines in `tasks.md`, counts updated in the same commit:
+This skill stops when the docs are `planned`. The `feature-implement` skill
+runs the tasks, tracks progress, and resumes. Write the wave index lines in
+`tasks.md` in this format, so it can update the counts:
 
 ```text
 - [x] W1 3/3 [wave-1.md](waves/wave-1.md)

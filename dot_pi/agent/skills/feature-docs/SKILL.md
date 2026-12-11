@@ -192,36 +192,18 @@ The `test` field is a command. Its exit status proves the task. A description
 is not a test. A task that deploys names one target, for example `chezmoi
 apply` with one path.
 
-## 7. Dispatch
+## 7. Implementation
 
-Use `pi-subagents` for parallel tasks. Do not write your own dispatch code.
-
-- One writer for each file set. Two children never write one file.
-- Give each child its whole task block and the design sections it cites. The
-  test command is the success signal.
-- Read each child's diff before you check its box. A self-reported pass is not
-  proof.
-- Do integration and wiring tasks yourself.
-- A launch fails: report it and stop. Do not switch to another tool.
-
-## 8. Progress and resume
-
-Progress lives in the files, so any session can continue the work.
-
-- On resume, switch to the feature branch. Then read `tasks.md`, then the
-  first wave with an unchecked task. Start at the first unchecked task.
-- Flip the checkbox in the same commit as the task work. Batched flips make
-  the files lie about what is done.
-- Do not repeat a task that carries `[x]`. Check the file, not your memory.
-
-Wave index lines in `tasks.md`. Update the counts in the same commit:
+This skill stops when the docs are `planned`. The `feature-implement` skill
+runs the tasks, tracks progress, and resumes. Write the wave index lines in
+`tasks.md` in this format, so that skill can update the counts:
 
 ```text
 - [x] W1 3/3 [wave-1.md](waves/wave-1.md)
 - [ ] W2 1/4 [wave-2.md](waves/wave-2.md)
 ```
 
-## 9. Checks
+## 8. Checks
 
 Before the final report, confirm:
 
