@@ -54,6 +54,10 @@ Before writing any doc for a new feature, put the work on its own branch.
   or discard them yourself.
 - Resuming a feature: switch to its existing `feat/<feature>` branch instead
   of creating one.
+- Feature name still open: write `requirements.md` first, then name the branch
+  after `docs/<feature>/`. Never put a scope or a wave in the branch name.
+- A piece of work that adds new `R-` ids is a new feature, and a piece that
+  closes existing defects is not.
 
 ## Order and approval
 
@@ -201,6 +205,7 @@ runs the tasks, tracks progress, and resumes. Write the wave index lines in
 Check, then tell the user briefly:
 
 - work is on `feat/<feature>`, not the default branch
+- the branch name and `docs/<feature>/` carry the same name
 - index row exists once, status matches `requirements.md`
 - IDs cited in design and tasks exist in requirements
 - design covers current state, approach, edge cases, and testing
