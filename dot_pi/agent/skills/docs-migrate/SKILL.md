@@ -69,8 +69,9 @@ new name, or a doc has no obvious home. Decide the rest and mark the row.
 
 ## 3. Move
 
-- Name the branch `docs/migrate`, matching no feature. One migration per
-  project. Resume on the same branch.
+- Name the branch after the work. A planned feature that describes the
+  migration gives `feat/<dir>`. A migration with no plan gives `docs/migrate`.
+  Resume on the same branch.
 - Use `git mv` when a file survives as a whole file. `git log --follow` then
   finds it.
 - Use `git rm` when content folds into another file. The history list in the

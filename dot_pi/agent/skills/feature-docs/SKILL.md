@@ -42,22 +42,19 @@ docs/<feature>/waves/wave-<n>.md  task lines, only when waves apply
 Templates for all three docs: [references/templates.md](references/templates.md).
 Read it before writing the first doc.
 
-## Branch first
+## Branch before the first doc
 
-Before writing any doc for a new feature, put the work on its own branch.
+1. Draft `requirements.md`. Leave the name open until step 2.
+2. Name the branch `feat/<dir>`, where `<dir>` is the new `docs/<dir>/`.
+3. Create the branch here, then commit the draft on it. Never commit the draft
+   on the default branch.
 
-- Name it `feat/<feature>`, matching `docs/<feature>/`.
-- Branch from the default branch after pulling it up to date.
-- Already on a non-default branch: keep it and tell the user. Do not stack a
-  second feature branch on top.
-- Uncommitted changes in the tree: stop and ask before switching. Never stash
-  or discard them yourself.
-- Resuming a feature: switch to its existing `feat/<feature>` branch instead
-  of creating one.
-- Feature name still open: write `requirements.md` first, then name the branch
-  after `docs/<feature>/`. Never put a scope or a wave in the branch name.
-- A piece of work that adds new `R-` ids is a new feature, and a piece that
-  closes existing defects is not.
+- Branch from the default branch after a pull.
+- Already on another branch: keep it and say so. Do not stack.
+- Dirty tree: stop and ask. Never stash or discard.
+- Resume: switch to the existing `feat/<dir>`.
+- A new `R-` id means a new feature. A fix with no new requirement uses
+  `fix/<name>` and gets no feature docs.
 
 ## Order and approval
 
@@ -204,8 +201,7 @@ runs the tasks, tracks progress, and resumes. Write the wave index lines in
 
 Check, then tell the user briefly:
 
-- work is on `feat/<feature>`, not the default branch
-- the branch name and `docs/<feature>/` carry the same name
+- work on `feat/<dir>`, proved by `git branch --show-current` and `ls docs`
 - index row exists once, status matches `requirements.md`
 - IDs cited in design and tasks exist in requirements
 - design covers current state, approach, edge cases, and testing
