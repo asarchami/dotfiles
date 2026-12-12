@@ -1,0 +1,35 @@
+#!/bin/sh
+# Merge the pi config into settings.json.
+# pi owns two keys that it writes at runtime: lastChangelogVersion and
+# extensionChangelogVersions. This script keeps the live values of those two
+# keys and takes every other key from dot_pi/agent/settings.config.json.
+# A new runtime key needs a line in the jq object below.
+set -eu
+
+settings="$HOME/.pi/agent/settings.json"
+config='{{ includeTemplate "dot_pi/agent/settings.config.json" | fromJson | toJson }}'
+
+if [ ! -f "$settings" ]
+then
+  printf '%s\n' "$config" | jq . > "$settings"
+  exit 0
+fi
+
+merged="$(mktemp)"
+trap 'rm -f "$merged"' EXIT
+
+jq -n --argjson cfg "$config" --slurpfile live "$settings" '
+  $cfg + {
+    lastChangelogVersion: ($live[0].lastChangelogVersion),
+    extensionChangelogVersions: ($live[0].extensionChangelogVersions)
+  }
+  | with_entries(select(.value != null))
+' > "$merged"
+
+current="$(jq -c . "$settings" 2>/dev/null || true)"
+if [ "$(jq -c . "$merged")" = "$current" ]
+then
+  exit 0
+fi
+
+cp "$merged" "$settings"
