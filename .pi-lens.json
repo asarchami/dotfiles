@@ -1,0 +1,3 @@
+{
+  "ignore": ["dot_pi/agent/modify_*.json"]
+}

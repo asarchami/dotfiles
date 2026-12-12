@@ -8,3 +8,4 @@ dot_config/waybar/**
 dot_config/wofi/**
 dot_config/foot/**
 {{ end }}
+.pi/agent/settings.config.json

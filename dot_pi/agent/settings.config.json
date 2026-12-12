@@ -1,0 +1,45 @@
+{
+  "theme": "dark",
+  "defaultProvider": "opencode-go",
+  "defaultModel": "deepseek-v4.1-flash",
+  "packages": [
+    "npm:pi-rtk-optimizer",
+    "npm:pi-subagents",
+    "npm:pi-lens",
+    "npm:@narumitw/pi-plan-mode",
+    "npm:@narumitw/pi-usage",
+    "npm:@narumitw/pi-btw",
+    "npm:@narumitw/pi-goal",
+    "npm:@narumitw/pi-worktree",
+    "npm:@narumitw/pi-starship",
+    "npm:@mrclrchtr/supi-code-intelligence",
+    "npm:@mrclrchtr/supi-ask-user",
+    "npm:@mrclrchtr/supi-context",
+    "npm:@mrclrchtr/supi-settings",
+    "npm:@mrclrchtr/supi-skills",
+    "npm:@mrclrchtr/supi-extras",
+    "npm:@mrclrchtr/supi-web",
+    "npm:@mrclrchtr/supi-prompt-suggestions",
+    "git:github.com/obra/superpowers",
+    "npm:pi-context-tools",
+    "npm:agent-simple-english",
+    "../../Projects/codescan/plugins/pi"
+  ],
+  "defaultThinkingLevel": "low",
+  "subagents": {
+    "defaultModel": "opencode-go/deepseek-v4.1-flash",
+    "agentOverrides": {
+      "reviewer": {
+        "model": "inherit"
+      }
+    }
+  },
+  "observational-memory": {
+    "model": {
+      "provider": "opencode-go",
+      "id": "glm-5.3-flash",
+      "thinking": "low"
+    }
+  },
+  "extensions": []
+}

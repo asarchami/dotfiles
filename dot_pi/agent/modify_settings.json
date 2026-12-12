@@ -1,0 +1,19 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  pi writes two bookkeeping keys into settings.json at runtime:
+    lastChangelogVersion
+    extensionChangelogVersions
+  chezmoi owns every other key. The live values of those two keys stay, so an
+  extension upgrade does not look like a local edit.
+  A new runtime key needs a line in the list below.
+*/ -}}
+{{- $config := includeTemplate "dot_pi/agent/settings.config.json" | fromJson -}}
+{{- if .chezmoi.stdin -}}
+{{- $live := .chezmoi.stdin | fromJson -}}
+{{- range $key := list "lastChangelogVersion" "extensionChangelogVersions" -}}
+{{- if hasKey $live $key -}}
+{{- $_ := set $config $key (get $live $key) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- $config | toPrettyJson -}}
