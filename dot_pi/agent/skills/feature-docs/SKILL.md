@@ -45,14 +45,14 @@ Read it before writing the first doc.
 ## Branch before the first doc
 
 1. Draft `requirements.md`. Leave the name open until step 2.
-2. Name the branch `feat/<dir>`, where `<dir>` is the new `docs/<dir>/`.
+2. Name the branch `feat/<feature>`, the same name as `docs/<feature>/`.
 3. Create the branch here, then commit the draft on it. Never commit the draft
    on the default branch.
 
 - Branch from the default branch after a pull.
 - Already on another branch: keep it and say so. Do not stack.
 - Dirty tree: stop and ask. Never stash or discard.
-- Resume: switch to the existing `feat/<dir>`.
+- Resume: switch to the existing `feat/<feature>`.
 - A new `R-` id means a new feature. A fix with no new requirement uses
   `fix/<name>` and gets no feature docs.
 
@@ -201,7 +201,7 @@ runs the tasks, tracks progress, and resumes. Write the wave index lines in
 
 Check, then tell the user briefly:
 
-- work on `feat/<dir>`, proved by `git branch --show-current` and `ls docs`
+- work on `feat/<feature>`, proved by `git branch --show-current` and `ls docs`
 - index row exists once, status matches `requirements.md`
 - IDs cited in design and tasks exist in requirements
 - design covers current state, approach, edge cases, and testing
