@@ -1,183 +1,175 @@
 ---
 name: feature-docs
 description: >
-  Plan a feature as short docs that a new session can resume:
-  docs/<feature>/requirements.md, design.md, tasks.md, and
-  waves/wave-<n>.md for parallel work, with an index in docs/README.md. Use
-  when the user starts a feature, asks for a plan, spec, requirements, design
-  or task list, splits work into waves, or resumes a feature. Also use when
-  another skill (brainstorming, writing-plans) is about to write a spec or a
-  plan. That output goes in these docs, not in docs/superpowers/ or
-  docs/specs/.
+  Plan a feature as short, resumable docs: docs/<feature>/requirements.md,
+  design.md, tasks.md, plus waves/wave-<n>.md for parallel work, indexed in
+  docs/README.md. Use whenever the user starts a feature, asks for a plan,
+  spec, requirements, design doc or task list, wants work split into parallel
+  waves, or resumes a half-done feature ("pick up where we left off"). Also
+  use when another skill (brainstorming, writing-plans) is about to write a
+  spec or plan: its output belongs in these docs, never in docs/superpowers/
+  or docs/specs/.
 ---
 
 # Feature docs
 
-Each feature gets one index row and three short docs. The docs have two jobs:
+Each feature gets one index row and three short docs. The docs let the user
+review a plan in a couple of minutes. They also let a fresh session resume from
+the files alone, with no chat history. Every rule below serves one of those two
+goals.
 
-- The user can review the plan in two minutes.
-- A new session can resume from the files, with no chat history.
-
-Every rule below serves one of these jobs.
-
-## 1. Layout
+## Layout
 
 ```text
 docs/README.md                    index: feature | status | links
 docs/<feature>/requirements.md    what and why, numbered
-docs/<feature>/design.md          how, each decision tied to a requirement
+docs/<feature>/design.md          how, with decisions tied to requirements
 docs/<feature>/tasks.md           ordered tasks, or the wave index
 docs/<feature>/waves/wave-<n>.md  task lines, only when waves apply
 ```
 
-- The first feature in a repository with no `docs/` goes to `docs/initial/`.
-- Never put feature docs at the `docs/` root.
-- The repository has its own docs layout: follow that layout and tell the user.
-  Two trees split the truth.
+- The first feature in a repo with no `docs/` goes in `docs/initial/`.
+- Feature docs never sit at the `docs/` root.
+- If the repo already has its own docs or ADR layout, follow it and tell the
+  user. A second tree beside it splits the truth in two.
 - Another skill asks for a docs tree outside `docs/<feature>/`: refuse. The
   rule in `AGENTS.md` beats that skill.
+- Add the index row when the feature starts, with a link to requirements only.
+  Add more links as each doc appears. The status there copies the status line
+  in `requirements.md`.
 
-Index rules:
+Templates for all three docs: [references/templates.md](references/templates.md).
+Read it before writing the first doc.
 
-- Add the row when the feature starts, with one link to requirements. Add a
-  link when each new doc exists.
-- The index status copies the status in `requirements.md`.
+## Branch first
 
-Templates for the docs: `references/templates.md` next to this file. Read it
-before you write the first doc.
+Before writing any doc for a new feature, put the work on its own branch.
 
-## 2. Order and approval
+- Name it `feat/<feature>`, matching `docs/<feature>/`.
+- Branch from the default branch after pulling it up to date.
+- Already on a non-default branch: keep it and tell the user. Do not stack a
+  second feature branch on top.
+- Uncommitted changes in the tree: stop and ask before switching. Never stash
+  or discard them yourself.
+- Resuming a feature: switch to its existing `feat/<feature>` branch instead
+  of creating one.
 
-0. Put the work on its own branch before you write any doc. See section 2a.
+## Order and approval
+
 1. Write `requirements.md` and `design.md`.
-2. Stop one time. The user reviews both docs. This is the only planned stop.
-3. Write `tasks.md` and the wave files after approval.
+2. Stop once for user review of both. This is the only planned interruption.
+3. Write `tasks.md` (and wave files) after approval.
 
-Status line in `requirements.md`:
+Status line in `requirements.md`: `draft` while you write or the user reviews
+it, `planned` when all three docs exist, `done` when every task is checked.
 
-- `draft` while you write or the user reviews.
-- `planned` when all three docs exist.
-- `done` when every task carries `[x]`.
+## Questions: ask only what blocks, decide the rest
 
-## 2a. Branch first
+Writing requirements surfaces many questions. Interrupting the user for each
+one stalls the work, and most have a defensible default. So sort every question
+into one of two buckets.
 
-- Name the branch `feat/<feature>`. It matches `docs/<feature>/`.
-- Pull the default branch up to date, then branch from it.
-- You are already on a non-default branch: keep it and tell the user. Do not
-  put a second feature branch on top.
-- The tree has uncommitted changes: stop and ask before you switch. Do not
-  stash or discard them.
-- You resume a feature: switch to its `feat/<feature>` branch. Do not make a
-  new one.
+**Ask now** when a wrong guess is expensive or not yours to make:
 
-## 3. Questions: ask what blocks, decide the rest
+- scope or user-visible behaviour the user clearly owns and did not state
+- hard to reverse later: data formats, public APIs, migrations, deletions
+- security, privacy, cost, or anything touching other people or systems
+- two options with real trade-offs where the deciding fact is only in the
+  user's head
+- your default would contradict something the user said earlier
 
-Requirements raise many questions. One question at a time stops the work, and
-most questions have a good default. Put each question in one of two groups.
+Gather all blocking questions first. Then ask them together in one `ask_user`
+call (up to 4, recommended option first). Do not ask them one at a time.
 
-**Ask now** when a wrong guess costs a lot, or the choice belongs to the user:
+**Decide and record** everything else: naming, file placement, library choice
+between near-equals, edge-case handling with an obvious convention, ordering.
+Pick the choice that you can defend in review. Then continue.
 
-- scope or user-visible behaviour that the user owns and did not state
-- hard to undo: data formats, public APIs, migrations, deletes
-- security, privacy, cost, or other people and systems
-- two options with real trade-offs, and only the user knows the deciding fact
-- your default goes against something the user said
+Every decided question goes in the **Decisions made for you** table at the end
+of `requirements.md`. Give the question, your choice, and a one-line reason.
+The user reviews the rows at the approval stop and can override any of them
+cheaply. When unsure which bucket a question belongs in, decide it and record
+it. A recorded decision costs the user one glance. A needless question costs a
+context switch.
 
-Collect all blocking questions first. Ask them together in one ask-user call
-(up to 4). Put your recommended option first. Do not ask one by one.
+## Size each doc to its job
 
-**Decide and record** the rest: names, file places, a library choice between
-near-equals, edge cases with a clear convention, order. Pick the choice you
-can defend in review, and continue.
+Requirements stay terse so the user can review them fast. Design and tasks
+carry enough context for a fresh session or a subagent. That reader can do the
+work with no new search of the code and no guess at intent.
 
-Put each decided question in the **Decisions made for you** table at the end
-of `requirements.md`: the question, your choice, a one-line reason. The user
-reads the table at the approval stop and can change any row.
+**requirements.md**: under ~60 lines.
 
-Not sure which group? Decide and record. A recorded decision costs the user
-one look. A question costs the user a context switch.
+- One line per requirement. A requirement that needs a paragraph is two
+  requirements or belongs in design.
+- Anti-goals are failures you actually fear, not goals negated.
 
-## 4. Size each doc to its job
-
-Requirements stay short, so the user can review them fast. Design and tasks
-carry more context. A new session or a child must do the work without a new
-search of the code and without a guess at intent.
-
-**requirements.md**: under about 60 lines.
-
-- One line for each requirement. A requirement that needs a paragraph is two
-  requirements, or it belongs in design.
-- An anti-goal is a real failure you fear, not a goal turned around.
-
-**design.md**: about 100 to 200 lines. Scale it to the feature. It answers:
+**design.md**: ~100-200 lines, scaled to the feature. It must answer:
 
 - **Current state**: what exists today that the feature touches. Real paths,
-  functions, types, commands. Read the code first. A design from the request
-  alone guesses at the seams.
-- **Approach**: how it works, in the order things happen. Name the file for
-  each step. Prose or a numbered list is fine here.
+  functions, types, commands. Read the code before you write this. A design
+  from the request alone guesses at the seams.
+- **Approach**: how it works, in the order things happen, naming the file each
+  step lives in. Prose or a numbered list is fine here.
 - **Data and interfaces**: the types, signatures, formats, flags, or config
-  keys that change. Write them as code.
-- **Edge cases and errors**: what happens on empty, missing, bad, or
+  keys that change, as code.
+- **Edge cases and errors**: what happens on empty, missing, malformed, or
   concurrent input.
 - **Decisions**: each with its reason and the alternative it beat.
-- **Testing**: how each requirement is proven, as a command or a check.
-- **Risks**: what can break, and the guard or the rollback.
+- **Testing**: how each requirement is proven, as a command or check.
+- **Risks**: what could break and the guard or rollback.
 
-**tasks.md and wave files**: one block for each task. The first line is the
-task line, for grep. Indented sub-bullets under it carry why, context, steps,
-done-when, and watch-outs. See the task block template. A child with only the
-block and the design sections it cites can finish the task.
+**tasks.md and wave files**: one block per task. The first line is the
+greppable task line. Indented sub-bullets under it carry why, context, steps,
+done-when, and watch-outs (see the task block template). Write each block so
+an agent given only that block and the design sections it cites could finish
+the task.
 
-For all three docs:
+For all three:
 
-- Write only sections with entries. No empty headings, no "N/A".
-- Do not repeat. Cite `R-3` or `D-2`, do not copy it.
-- Context means facts the reader cannot get cheaply: paths, names, traps,
+- Only include sections that have entries. No empty headings, no "N/A".
+- Never restate: cite `R-3` or `D-2` instead of repeating it.
+- Context means facts the reader cannot cheaply get: paths, names, gotchas,
   reasons. Not background the reader already knows.
 
-Design passes about 200 lines, or tasks pass about 15: the feature is
-probably two features. Tell the user.
+If design passes ~200 lines or tasks pass ~15, the feature is probably two
+features. Say so.
 
-## 5. ID scheme
+## IDs
 
-Number every item. Cite the IDs in the other docs, so each task traces back to
-its reason.
+Number every item and cite IDs across docs so a reader can trace any task back
+to its reason.
 
-| Prefix | Meaning | File |
+| Prefix | Meaning | Lives in |
 | --- | --- | --- |
 | `R-` | behaviour | requirements |
 | `N-` | quality attribute | requirements |
 | `NG-` | non-goal (out of scope) | requirements |
 | `AG-` | anti-goal (failure to prevent) | requirements |
 | `C-` | constraint | requirements |
-| `Q-` | question the user answered | requirements |
-| `A-` | decision made for the user | requirements |
+| `Q-` | question asked and answered by the user | requirements |
+| `A-` | decision made for the user (assumption) | requirements |
 | `D-` | design decision | design |
 
-## 6. Waves
+## Waves
 
-A wave is a set of tasks that run at the same time. Tasks in one wave touch
-different files.
+A wave is a set of tasks that can run in parallel because they touch different
+files. Use `waves/wave-<n>.md` when either is true:
 
-Use `waves/wave-<n>.md` when either check is true:
+- the feature has two or more parallel groups, or
+- the feature has more than 8 tasks.
 
-- The feature has two or more parallel groups.
-- The feature has more than 8 tasks.
+Otherwise keep every task in `tasks.md`. Apply the two checks rather than
+judging the feature small.
 
-Keep every task in `tasks.md` when both checks are false. Do not judge a
-feature small. Use the two checks.
-
-Rules:
-
-- Two tasks that touch one file go in different waves. Parallel children then
+- Two tasks that touch one file go in different waves, so parallel agents
   never collide.
-- `design.md` names the interfaces that waves share, before wave 1 starts.
-  Parallel children then build to one contract.
-- A wave starts after the waves it depends on are done.
-- Each wave file says what works after the wave that did not work before.
-- Keep each task line on one line, even when the line is long. One line stays
-  greppable for resume. Detail goes in the indented sub-bullets under it.
+- `design.md` names the interfaces waves share before wave 1 starts, so
+  parallel agents build to the same contract.
+- A wave starts only after the waves it depends on are done.
+- Each wave file says what works after the wave that did not before.
+- The task line stays on one line, even when long. One line stays greppable
+  for resume. Detail goes in the indented sub-bullets beneath it.
 
 ```text
 - [ ] W1-T1 <task> | files: <paths> | test: <command> | commit: <type(scope): subject>
@@ -185,36 +177,34 @@ Rules:
   - Context: <what to read first>
   - Steps: <numbered concrete changes>
   - Done when: <observable result>
-  - Watch: <trap, if any>
+  - Watch: <gotcha, if any>
 ```
 
-The `test` field is a command. Its exit status proves the task. A description
-is not a test. A task that deploys names one target, for example `chezmoi
-apply` with one path.
+The `test` field is a command whose exit status proves the task, not a
+description. If a task deploys something, it names one target, for example
+`chezmoi apply` with one path.
 
-## 7. Implementation
+## Implementation
 
 This skill stops when the docs are `planned`. The `feature-implement` skill
 runs the tasks, tracks progress, and resumes. Write the wave index lines in
-`tasks.md` in this format, so that skill can update the counts:
+`tasks.md` in this format, so it can update the counts:
 
 ```text
 - [x] W1 3/3 [wave-1.md](waves/wave-1.md)
 - [ ] W2 1/4 [wave-2.md](waves/wave-2.md)
 ```
 
-## 8. Checks
+## Before reporting back
 
-Before the final report, confirm:
+Check, then tell the user briefly:
 
-- The work is on `feat/<feature>`, not on the default branch.
-- The index has one row for the feature, and its status matches
-  `requirements.md`.
-- Each ID in design and tasks exists in requirements.
-- Design covers current state, approach, edge cases, and testing.
-- Each task block has why, context, steps, and done-when.
-- The wave decision follows the two checks in section 6.
-- The next task you report is the first unchecked task.
-
-Then tell the user how many questions you asked and how many you decided.
-Point them to the **Decisions made for you** table.
+- work is on `feat/<feature>`, not the default branch
+- index row exists once, status matches `requirements.md`
+- IDs cited in design and tasks exist in requirements
+- design covers current state, approach, edge cases, and testing
+- every task block has why, context, steps, and done-when
+- wave decision follows the two checks
+- the next task you name is the first unchecked one
+- how many questions you asked vs decided, and point them at the
+  **Decisions made for you** table
