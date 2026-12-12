@@ -30,6 +30,7 @@ docs/<feature>/waves/wave-<n>.md  task lines, only when waves apply
 
 - The first feature in a repo with no `docs/` goes in `docs/initial/`.
 - Feature docs never sit at the `docs/` root.
+- The project docs predate this standard: run the `docs-migrate` skill first.
 - If the repo already has its own docs or ADR layout, follow it and tell the
   user. A second tree beside it splits the truth in two.
 - Another skill asks for a docs tree outside `docs/<feature>/`: refuse. The
