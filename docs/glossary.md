@@ -38,7 +38,7 @@ This document provides a glossary of the files in this dotfiles repository.
 -   `swayidle.sh`: Script to start the swayidle idle daemon.
 -   `hyprland.lua`: Main configuration file for the Hyprland window manager.
 -   `hyprfloat.lua`: Hyprfloat keybindings and window rules.
--   `hyprfloat.conf.lua`: Configuration for the hyprfloat tool.
+-   `hyprfloat.config.lua`: Configuration for the hyprfloat tool.
 -   `hyprlock.conf`: Configuration for the Hyprland screen locker.
 -   `keybinds.lua`: Configuration for key bindings in Hyprland.
 -   `monitors.lua`: Configuration for monitor setup in Hyprland.

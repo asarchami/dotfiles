@@ -9,6 +9,10 @@ hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 
+-- Add the local Lua module path. hyprfloat needs cjson on Lua 5.5.
+local home = os.getenv("HOME") or ""
+hl.env("LUA_CPATH", home .. "/.luarocks/lib/lua/5.5/?.so" .. string.char(59, 59))
+
 -- Hyprcursor settings.
 hl.env("HYPRCURSOR_THEME", "THEME_NAME")
 hl.env("HYPRCURSOR_SIZE", "24")
