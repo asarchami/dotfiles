@@ -107,19 +107,39 @@ is not covered by the workspace command.
 
 ## 6. Verdict and report
 
-Keep the report concise and evidence-backed (exact commands + outcomes):
+Output the report directly in chat (never write a report file into `docs/` or
+an artifact). Use this exact structure and drop any empty section:
 
-- **Verdict**: `PASS (ready to merge)` or `CHANGES REQUESTED` (or `BLOCKED` on
-  secrets/data-safety failure).
-- **Gate results**: each command run, exit code, and summary (tests, clippy/lint,
-  fmt, `codescan` diff findings + project score).
-- **Traceability summary**: `R-*` / `AG-*` / `C-*` / `D-*` coverage and audit
-  of implementer decisions.
-- **Open manual checks**: list any live-window / human checks still required.
-- **Fix list (when `CHANGES REQUESTED`)**: a numbered, pasteable list of
-  concrete items with `file:line`, what is wrong (citing the `R-*` / `AG-*` /
-  `codescan` rule), and what the fix must prove, ready to hand straight back to
-  the implementer.
+```markdown
+## `feature-verify` Verdict: **PASS (ready to merge)** | **CHANGES REQUESTED** | **BLOCKED**
+
+Branch `feat/<feature>` (`<short-sha>`, clean working tree, `<N>` files changed) — <one-line summary>.
+
+### 1. Gate Results
+
+| Check | Result | Details |
+| --- | --- | --- |
+| `codescan` diff + secrets + suppressions | PASS / FAIL | <secrets count, new findings summary> |
+| `codescan` baseline / threshold | <score / grade> | <threshold or baseline comparison> |
+| <test / lint / fmt / deny commands> | PASS / FAIL / Sandbox blocked | <exact pass/fail counts or reason> |
+
+### 2. Traceability & Implementer Decisions Audit
+
+- **`R-*`, `AG-*`, `D-*`** (`file.rs`): <verified behavior> — **PASS / FAIL**.
+- **Checklist & status**: <tasks count, `requirements.md` vs `docs/README.md`, audit of Decisions rows>.
+
+### 3. Fix List (when `CHANGES REQUESTED` or `BLOCKED`)
+
+1. `path/to/file:line` — <what is wrong, citing `R-*` / `AG-*` / `codescan` rule, and what the fix must prove>.
+
+### 4. Minor Non-Blocking Nits (optional)
+
+1. `path/to/file:line` — <brief note>.
+
+### 5. Open Manual Checks
+
+- <live-window or human checks not closed by unit tests>.
+```
 
 ## 7. Handoff and re-verification
 
