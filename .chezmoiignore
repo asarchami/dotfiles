@@ -10,3 +10,5 @@ dot_config/foot/**
 {{ end }}
 .pi/agent/settings.config.json
 .pi/agent/settings.json
+.config/pig/agent/settings.config.json
+.config/pig/agent/settings.json
