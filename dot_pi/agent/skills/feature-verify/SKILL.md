@@ -3,18 +3,20 @@ name: feature-verify
 description: >
   Independently verify a completed feature branch against its docs/<feature>/
   spec, project rules, test gate, and codescan quality/secrets checks before
-  merge. Read-only audit that outputs PASS or a pasteable fix list for the
-  implementer. Use when the user says "verify", "confirm the implementation",
-  "audit the branch", "review the implementer's work", or "check if it's ready
-  to merge".
+  merge. Outputs PASS or adds follow-up tasks/waves to docs/<feature>/ for
+  feature-implement to resolve. Use when the user says "verify", "confirm the
+  implementation", "audit the branch", "review the implementer's work", or
+  "check if it's ready to merge".
 ---
 
 # Feature verify
 
 Verify a `feat/<feature>` branch built by another agent or session before it
-merges. This skill is **read-only by default**: it reads diffs, runs tests and
-`codescan`, and returns a verdict. Never edit repo files unless the user
-explicitly asks you to fix findings yourself.
+merges. Read diffs, run tests and `codescan`, and return a verdict. Never edit
+source or test code unless the user explicitly asks you to fix findings
+yourself; when the verdict is `CHANGES REQUESTED` or `BLOCKED`, write the
+follow-up tasks or wave into `docs/<feature>/` (and update `docs/README.md`) so
+`feature-implement` can pick them up cleanly.
 
 Never trust checkboxes, commit messages, or an implementer's summary. Every
 claim requires evidence from this session: read the code and run the commands.
@@ -143,14 +145,30 @@ Branch `feat/<feature>` (`<short-sha>`, clean working tree, `<N>` files changed)
 
 ## 7. Handoff and re-verification
 
-Stay read-only and route fixes back to the implementer:
+When the verdict is **CHANGES REQUESTED** or **BLOCKED**, never edit source or
+test code — instead, record the Fix List directly in the feature docs so
+`feature-implement` can execute it in a fresh session without ambiguity:
 
-- **1–4 targeted fixes** (missed edge case, weak test, lint/codescan finding):
-  recommend pasting the fix list directly into the implementer session (no new
-  wave needed).
-- **Structural or 4+ multi-file fixes** (missed requirement or cross-cutting
-  rework): recommend adding a follow-up wave (`waves/wave-<n>.md`, flipping
-  status back to `planned`) and running `feature-implement`.
-- **Re-verify**: after fixes land, audit the delta (`git diff <prev-head>..HEAD`),
-  confirm every item in the prior fix list is closed, and re-run the `codescan`
-  and test gate before issuing `PASS`.
+1. **Wave-based features (`docs/<feature>/waves/wave-*.md`)**:
+   - Create `docs/<feature>/waves/wave-<n>.md` (next wave number) with `[ ]`
+     tasks covering every item in the Fix List (`files:`, `test:`, `commit:`,
+     `Why:`, `Context:`, `Steps:`, `Done when:`, `Watch:`, plus an empty
+     `## Decisions made during implementation` table).
+   - Add the new wave line (`- [ ] W<n> 0/<k> [wave-<n>.md](waves/wave-<n>.md) ...`)
+     and update the `**Progress:**` total in `docs/<feature>/tasks.md`.
+2. **Single-file `tasks.md` features (no `waves/` directory)**:
+   - Append `[ ]` tasks covering every item in the Fix List to
+     `docs/<feature>/tasks.md` and update its progress count.
+3. **Flip status back to `planned`**:
+   - Set `**Status:** planned` in `docs/<feature>/requirements.md` and update
+     the feature's row in `docs/README.md` to `planned`.
+4. **Validate docs**:
+   - If the repo has a docs check script (e.g. `./scripts/check-docs.sh`), run
+     it to confirm shape, links, index, and template checks pass.
+5. **Hand off & re-verify**:
+   - Report the created/updated doc paths and tell the user to run
+     `feature-implement` on `<feature>`.
+   - After fixes land, re-run `feature-verify` on the delta
+     (`git diff <prev-head>..HEAD`), confirm every item in the prior fix list
+     and new wave/tasks is closed, and re-run the `codescan` and test gate
+     before issuing `PASS`.
