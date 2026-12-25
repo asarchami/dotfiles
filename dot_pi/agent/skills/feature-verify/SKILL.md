@@ -1,0 +1,136 @@
+---
+name: feature-verify
+description: >
+  Independently verify a completed feature branch against its docs/<feature>/
+  spec, project rules, test gate, and codescan quality/secrets checks before
+  merge. Read-only audit that outputs PASS or a pasteable fix list for the
+  implementer. Use when the user says "verify", "confirm the implementation",
+  "audit the branch", "review the implementer's work", or "check if it's ready
+  to merge".
+---
+
+# Feature verify
+
+Verify a `feat/<feature>` branch built by another agent or session before it
+merges. This skill is **read-only by default**: it reads diffs, runs tests and
+`codescan`, and returns a verdict. Never edit repo files unless the user
+explicitly asks you to fix findings yourself.
+
+Never trust checkboxes, commit messages, or an implementer's summary. Every
+claim requires evidence from this session: read the code and run the commands.
+
+## 1. Start and scope check
+
+1. Read `AGENTS.md` (if present) and identify the feature branch:
+   `git branch --show-current` and `git status --short`.
+2. Determine the base branch (usually `main`) and inspect what changed:
+   - `git log <base>..HEAD --oneline`
+   - `git diff --stat <base>..HEAD`
+3. Read `docs/<feature>/requirements.md`, `design.md`, `tasks.md`, every
+   `waves/wave-*.md`, and `docs/README.md`.
+4. Check scope hygiene:
+   - Only files named in task `files:` blocks (plus `docs/<feature>/` and
+     `docs/README.md`) were modified. Flag unexpected or unrelated files.
+   - No other `docs/<other>/` folder was edited and no other feature checkbox
+     was flipped.
+   - Working tree is clean (no untracked build artifacts or leftover temp files).
+
+## 2. Static quality and secrets scan (`codescan`)
+
+Run static analysis first (0 LLM tokens) before deep-reading code:
+
+1. **Diff, secrets, and suppressions scan** (one scan analyzes the whole tree
+   and tags every finding with `change: new|fixed|unchanged|moved` and
+   `touched`):
+   `codescan scan --diff --diff-ref <base> --secrets --secrets-block --strict-suppressions --format json`
+2. **Score / baseline gate**:
+   - If `.codescan/baseline.json` exists:
+     `codescan scan --baseline .codescan/baseline.json --fail-on-new --fail-on-score-drop 0.5 --format table`
+   - Otherwise:
+     `codescan scan --format table --threshold 90`
+3. **Check for**:
+   - Any secret hit (`--secrets-block` exit 1, plus manual diff scan for `sk-`,
+     `ghp_`, `AKIA`, hardcoded personal paths/emails) → immediate **BLOCK**.
+   - Any `change == "new"` or high-tier finding on touched files, complexity
+     spike, duplication, long function, or documentation coverage drop.
+   - Any edit to `.codescan/suppressions.json` or `.codescan-secrets-allow` in
+     the diff — require an explicit, valid justification (never let an
+     implementer silence a new smell or secret silently).
+   - Expired or unused suppressions (`--strict-suppressions` exit 2).
+4. **Blast-radius check (when daemon-indexed: Go/TS/JS/Python/Ruby)**:
+   - Use `codescan tool get_impact` / `explore_symbol` on modified public
+     symbols and `codescan tool get_affected_tests` on changed files to confirm
+     callers and reachable tests were checked without reading whole files.
+
+## 3. Requirement, decision, and diff audit
+
+Read `git diff <base>..HEAD` and verify the items below. On a large diff,
+delegate parallel read-only `scout` subagents per crate or module to
+`pi-subagents`. The `pi-subagents` skill holds the call shape.
+
+1. **Every `R-*`, `N-*`, `C-*`, and `D-*`** in `requirements.md` and
+   `design.md` has a real implementation in the diff — not a stub, TODO, or
+   dead code.
+2. **Every `AG-*` (anti-goal)** is actively prevented, not violated by an edge
+   case.
+3. **Every row in `Decisions made during implementation`** (in wave files or
+   `tasks.md`) is sound: confirm the implementer did not silently drop a
+   requirement, weaken a constraint, or punt an in-scope `codescan` finding.
+4. **Tests are real**: confirm new tests actually exercise the requirements and
+   edge cases, and no existing test assertion was weakened, skipped, or deleted
+   to make the build green.
+5. **Project rules**: check every rule in `AGENTS.md` (for example, mouse
+   parity: pointer path, hover state, context-menu row, pointer test, and
+   `Mouse support` design section).
+
+## 4. Run the verification gate yourself
+
+Run the project's full test, lint, format, and dependency/audit commands in
+this session and check exit codes directly (never behind a pipe that hides
+status). Examples:
+
+- **Rust**: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all -- --check`, `cargo deny check` (if `deny.toml` exists).
+- **Go**: `go test -race ./...`, `go vet ./...`.
+- **Python**: `uv run pytest`, `uv run ruff check`, type checker.
+
+Also run any specific `test:` command from `tasks.md` / `waves/wave-*.md` that
+is not covered by the workspace command.
+
+## 5. Checklist and status consistency
+
+1. Every task in `tasks.md` and `waves/wave-*.md` is `[x]` (no `[ ]` or `[!]`),
+   and wave counts in `tasks.md` match the actual `[x]` counts in each wave
+   file.
+2. Status in `docs/<feature>/requirements.md` matches `docs/README.md`.
+3. If `tasks.md` or `design.md` lists manual checks, confirm they are clearly
+   separated — a unit test never closes a manual check.
+
+## 6. Verdict and report
+
+Keep the report concise and evidence-backed (exact commands + outcomes):
+
+- **Verdict**: `PASS (ready to merge)` or `CHANGES REQUESTED` (or `BLOCKED` on
+  secrets/data-safety failure).
+- **Gate results**: each command run, exit code, and summary (tests, clippy/lint,
+  fmt, `codescan` diff findings + project score).
+- **Traceability summary**: `R-*` / `AG-*` / `C-*` / `D-*` coverage and audit
+  of implementer decisions.
+- **Open manual checks**: list any live-window / human checks still required.
+- **Fix list (when `CHANGES REQUESTED`)**: a numbered, pasteable list of
+  concrete items with `file:line`, what is wrong (citing the `R-*` / `AG-*` /
+  `codescan` rule), and what the fix must prove, ready to hand straight back to
+  the implementer.
+
+## 7. Handoff and re-verification
+
+Stay read-only and route fixes back to the implementer:
+
+- **1–4 targeted fixes** (missed edge case, weak test, lint/codescan finding):
+  recommend pasting the fix list directly into the implementer session (no new
+  wave needed).
+- **Structural or 4+ multi-file fixes** (missed requirement or cross-cutting
+  rework): recommend adding a follow-up wave (`waves/wave-<n>.md`, flipping
+  status back to `planned`) and running `feature-implement`.
+- **Re-verify**: after fixes land, audit the delta (`git diff <prev-head>..HEAD`),
+  confirm every item in the prior fix list is closed, and re-run the `codescan`
+  and test gate before issuing `PASS`.
