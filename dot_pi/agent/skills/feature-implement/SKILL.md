@@ -29,11 +29,15 @@ and the status line come from there. Read that skill before the first task.
 5. Resume at the first unchecked task. Check the file, not your memory.
 6. The tree is dirty: keep the work, add it to the task's commit, and note it in
    the report. Never stash or discard.
+7. Record the base commit for the final quality scan: `git rev-parse HEAD`.
 
 ## 2. Delegate
 
 - Send each task that writes code to `pi-subagents`. The `pi-subagents` skill
   holds the call shape. Use the model in `subagents.defaultModel`.
+- Tell each child to read the `codescan` skill when it is available. Tell the
+  child to use `codescan tool` (`find_symbol`, `get_impact`, `get_callers`)
+  before edits to find callers and duplicate code.
 - One writer for each `files:` set. Two children never write one file.
 - A wave: launch every task in one call, in `files:` order.
 - Flat `tasks.md`: launch the tasks that touch different files, in the order of
@@ -51,10 +55,14 @@ For each finished task:
 1. Read the diff. A child's pass is a claim, not proof.
 2. Run the `test:` command yourself. Check the exit status, not the end of a
    pipe.
-3. Commit with the task line's `commit:` subject. The `commit-formatter` skill
+3. Run `codescan scan --diff --diff-ref HEAD --format json`. Inspect the new
+   findings in the files the task names.
+4. Fix each new finding in the task scope before the commit. Record an
+   out-of-scope finding in the Decisions table.
+5. Commit with the task line's `commit:` subject. The `commit-formatter` skill
    holds the message format.
-4. Flip the checkbox and the wave count in the same commit.
-5. Commit the files the task names, and no others. Build output, caches, and
+6. Flip the checkbox and the wave count in the same commit.
+7. Commit the files the task names, and no others. Build output, caches, and
    editor files stay out.
 
 ## 4. Decide, never ask
@@ -89,6 +97,9 @@ You hold the user's authority for this run. Answer each question yourself.
   the `docs/README.md` index, in one commit.
 - A task carries `[!]`: the status stays `planned`, and each dependent decision
   gets a row.
+- After the last task, run `codescan scan --diff --diff-ref <base> --format json`
+  against the base commit from Start. Fix each finding, or record it in the
+  Decisions table.
 
 ## 6. Report
 
@@ -98,4 +109,5 @@ command and its output for each state.
 - tasks done of the total, and each blocked task with its reason
 - the number of decisions, and the file that holds the table
 - the branch, the status, and the index row
+- the codescan scan result and each finding you recorded
 - each dirty-tree file you committed, if any
