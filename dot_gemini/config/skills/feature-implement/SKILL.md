@@ -33,9 +33,18 @@ and the status line come from there. Read that skill before the first task.
 ## 2. Delegate
 
 - Delegate each task that writes code to a subagent using `invoke_subagent`
-  with `TypeName: "self"` (default `Model: "inherit"`, `Workspace: "inherit"`).
-  For a wave with multiple independent tasks, invoke them in parallel in one
-  turn (or use `run_workflow` for large multi-wave fan-outs).
+  with `TypeName: "self"`, `Model: "flash"`, and `Workspace: "inherit"`.
+  - Default to `Model: "flash"` for well-specified tasks.
+  - Escalate to `Model: "inherit"` (or `"pro"`) only for cross-cutting or
+    architecturally tricky tasks, or on attempt 2 after a failed `test:`.
+  - If a task is a tiny single-file edit with nothing to parallelize, do it
+    inline instead of paying subagent cold-start overhead.
+  - If a finished child fails verification and needs a follow-up fix, message
+    that same subagent via `send_message` to keep its context warm instead of
+    spawning a new one.
+  - For a wave with multiple independent tasks, invoke them in parallel in one
+    turn (or use `run_workflow` with `model="flash"` and `with_budget(...)`
+    for large multi-wave fan-outs).
 - One writer for each `files:` set. Two children never write one file.
 - A wave: launch every task in parallel in one turn, in `files:` order.
 - Flat `tasks.md`: launch the tasks that touch different files in parallel, in

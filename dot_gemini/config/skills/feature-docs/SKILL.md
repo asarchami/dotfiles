@@ -110,7 +110,10 @@ work with no new search of the code and no guess at intent.
 
 - **Current state**: what exists today that the feature touches. Real paths,
   functions, types, commands. Read the code before you write this. A design
-  from the request alone guesses at the seams.
+  from the request alone guesses at the seams. In a large repo, delegate broad
+  exploration to the built-in `research` subagent with `Model: "flash"` (or
+  query `codescan tool` when indexed) so raw file reads stay out of the
+  planning context.
 - **Approach**: how it works, in the order things happen, naming the file each
   step lives in. Prose or a numbered list is fine here.
 - **Data and interfaces**: the types, signatures, formats, flags, or config
@@ -125,7 +128,9 @@ work with no new search of the code and no guess at intent.
 greppable task line. Indented sub-bullets under it carry why, context, steps,
 done-when, and watch-outs (see the task block template). Write each block so
 an agent given only that block and the design sections it cites could finish
-the task.
+the task. Because implementation workers run on a lighter model by default,
+make `Context`, `Steps`, and `Watch` concrete enough to execute without
+guessing.
 
 For all three:
 
@@ -189,8 +194,10 @@ description. If a task deploys something, it names one target, for example
 ## Implementation
 
 This skill stops when the docs are `planned`. The `feature-implement` skill
-runs the tasks, tracks progress, and resumes. Write the wave index lines in
-`tasks.md` in this format, so it can update the counts:
+runs the tasks, tracks progress, and resumes. Start `feature-implement` in a
+fresh session (optionally on a lighter coordinator model) so it does not carry
+planning chat history. Write the wave index lines in `tasks.md` in this format,
+so it can update the counts:
 
 ```text
 - [x] W1 3/3 [wave-1.md](waves/wave-1.md)
