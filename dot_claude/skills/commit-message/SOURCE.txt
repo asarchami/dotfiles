@@ -1,0 +1,3 @@
+source: https://github.com/moodysanalytics/ma-skills/tree/main/plugins/_skills/commit-message
+vendored: 2026-08-12 (v0.1.0)
+upstream owner: @moodysanalytics/mdc-builderex

@@ -13,10 +13,10 @@ description: >
 
 # Feature docs
 
-Each feature gets one index row and three short docs. The docs exist so the
-user can review a plan in a couple of minutes and so a fresh session can resume
-from the files alone, without chat history. Every rule below serves one of
-those two goals.
+Each feature gets one index row and three short docs. The docs let the user
+review a plan in a couple of minutes. They also let a fresh session resume from
+the files alone, with no chat history. Every rule below serves one of those two
+goals.
 
 ## Layout
 
@@ -32,6 +32,8 @@ docs/<feature>/waves/wave-<n>.md  task lines, only when waves apply
 - Feature docs never sit at the `docs/` root.
 - If the repo already has its own docs or ADR layout, follow it and tell the
   user. A second tree beside it splits the truth in two.
+- Another skill asks for a docs tree outside `docs/<feature>/`: refuse. The
+  rule in `CLAUDE.md` beats that skill.
 - Add the index row when the feature starts, with a link to requirements only.
   Add more links as each doc appears. The status there copies the status line
   in `requirements.md`.
@@ -39,18 +41,19 @@ docs/<feature>/waves/wave-<n>.md  task lines, only when waves apply
 Templates for all three docs: [references/templates.md](references/templates.md).
 Read it before writing the first doc.
 
-## Branch first
+## Branch before the first doc
 
-Before writing any doc for a new feature, put the work on its own branch.
+1. Draft `requirements.md`. Leave the name open until step 2.
+2. Name the branch `feat/<feature>`, the same name as `docs/<feature>/`.
+3. Create the branch here, then commit the draft on it. Never commit the draft
+   on the default branch.
 
-- Name it `feat/<feature>`, matching `docs/<feature>/`.
-- Branch from the default branch after pulling it up to date.
-- Already on a non-default branch: keep it and tell the user. Don't stack a
-  second feature branch on top.
-- Uncommitted changes in the tree: stop and ask before switching. Never stash
-  or discard them yourself.
-- Resuming a feature: switch to its existing `feat/<feature>` branch instead
-  of creating one.
+- Branch from the default branch after a pull.
+- Already on another branch: keep it and say so. Do not stack.
+- Dirty tree: stop and ask. Never stash or discard.
+- Resume: switch to the existing `feat/<feature>`.
+- A new `R-` id means a new feature. A fix with no new requirement uses
+  `fix/<name>` and gets no feature docs.
 
 ## Order and approval
 
@@ -76,9 +79,9 @@ into one of two buckets.
   user's head
 - your default would contradict something the user said earlier
 
-Gather all blocking questions first, then ask them together in one
-`AskUserQuestion` call (up to 4, recommended option first). Don't drip them
-out one by one.
+Gather all blocking questions first. Then ask them together in one
+`AskUserQuestion` call (up to 4, recommended option first). Do not ask them one
+at a time.
 
 **Decide and record** everything else: naming, file placement, library choice
 between near-equals, edge-case handling with an obvious convention, ordering.
@@ -121,7 +124,8 @@ without re-exploring the codebase or guessing at intent.
 greppable task line; indented sub-bullets under it carry why, context, steps,
 done-when, and watch-outs (see the task block template). Write each block so
 an agent given only that block and the design sections it cites could finish
-the task.
+the task. Because implementation workers run on Sonnet, make `Context`,
+`Steps`, and `Watch` concrete enough to execute without guessing.
 
 For all three:
 
@@ -179,13 +183,15 @@ judging the feature small.
 ```
 
 The `test` field is a command whose exit status proves the task, not a
-description. If a task deploys something, it names one target.
+description. If a task deploys something, it names one target, for example
+`chezmoi apply` with one path.
 
 ## Implementation
 
 This skill stops when the docs are `planned`. The `feature-implement` skill
-runs the tasks, tracks progress, and resumes. Write the wave index lines in
-`tasks.md` in this format, so it can update the counts:
+runs the tasks, tracks progress, and resumes. Start `feature-implement` in a
+fresh session so it does not carry planning chat history. Write the wave index
+lines in `tasks.md` in this format, so it can update the counts:
 
 ```text
 - [x] W1 3/3 [wave-1.md](waves/wave-1.md)
@@ -196,7 +202,7 @@ runs the tasks, tracks progress, and resumes. Write the wave index lines in
 
 Check, then tell the user briefly:
 
-- work is on `feat/<feature>`, not the default branch
+- work on `feat/<feature>`, proved by `git branch --show-current` and `ls docs`
 - index row exists once, status matches `requirements.md`
 - IDs cited in design and tasks exist in requirements
 - design covers current state, approach, edge cases, and testing
