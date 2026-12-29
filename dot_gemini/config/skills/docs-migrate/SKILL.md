@@ -35,7 +35,9 @@ lose a fact that a reader still needs, and you may not break a link.
 ## 1. Invent the tree
 
 Read the whole `docs/` tree first. Read every top-level doc, then the code that
-cites a doc path.
+cites a doc path. A tree written by another skill (`docs/superpowers/`,
+`docs/specs/`, `docs/plans/`) counts as old docs: each file in it moves into
+a `docs/<feature>/` directory. Feature docs never stay outside that layout.
 
 The repo may already hold a migration plan: a planned or draft feature that
 describes this reorg, with a mapping table and waves. Read it, and keep its
@@ -71,7 +73,10 @@ new name, or a doc has no obvious home. Decide the rest and mark the row.
 
 - Name the branch after the work. A planned feature that describes the
   migration gives `feat/<feature>`. A migration with no plan gives `docs/migrate`.
-  Resume on the same branch.
+  Create it before the first commit. Never commit on the default branch.
+- Branch from the default branch after a pull. Already on another branch: keep
+  it and say so. Dirty tree: stop and ask. Never stash or discard.
+- Resume on the same branch.
 - Use `git mv` when a file survives as a whole file. `git log --follow` then
   finds it.
 - Use `git rm` when content folds into another file. The history list in the
@@ -94,6 +99,22 @@ takes one of three fills:
 A file, a function, a type, a column, or a test that no source names is a new
 fact. Write it as a decision row with an ID, and mark it proposed in the
 design. Leave it out when it does not earn a decision.
+
+Old tasks become task blocks. The first line is the one-line task line
+(`- [ ] <id> <task> | files: <paths> | test: <command> | commit: <subject>`).
+Indented sub-bullets (`Why`, `Context`, `Steps`, `Done when`, `Watch`) carry
+the detail the old ticket held. A sub-bullet with no source is left out, not
+guessed. A `test` command that no old doc names is a decision row, and the
+task line says `test: TBD` until the user confirms it. A checked old ticket
+stays `[x]`.
+
+Write the wave index lines in `tasks.md` in the format `feature-implement`
+updates:
+
+```text
+- [x] W1 3/3 [wave-1.md](waves/wave-1.md)
+- [ ] W2 1/4 [wave-2.md](waves/wave-2.md)
+```
 
 Old prose is history. Join, cut, and reorder it when that helps a new session.
 Add a **History** list at the end of the new doc:
@@ -135,6 +156,9 @@ index row.
    move.
 4. Fix citations in code, scripts, and root files. Commit once per group.
 
+Run `feature-implement` on the open tasks in a fresh session, so it does not
+carry the migration chat history.
+
 All tasks in one commit loses the review. One commit per directory keeps it.
 
 ## 8. Verify
@@ -142,6 +166,8 @@ All tasks in one commit loses the review. One commit per directory keeps it.
 Run each command and show the output.
 
 ```bash
+git branch --show-current                # the migration branch, not the default
+ls docs                                  # README.md and feature directories only
 find docs -maxdepth 1 -type f            # only README.md
 find docs -mindepth 2 -name '*[A-Z]*.md' # prints nothing
 git log --follow --oneline -- docs/<feature>/design.md
@@ -158,7 +184,9 @@ Then check:
 - Every coverage row has a landed path or a reason.
 - Every `docs/<feature>/` holds `requirements.md`.
 - Every index row matches a status line.
-- Each task line is on one line and carries a test command.
+- Each task line is on one line and carries a test command, or `TBD` with a
+  decision row.
+- Every `docs/<feature>/` with waves holds index lines in the format above.
 
 ## 9. Report
 
