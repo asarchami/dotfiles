@@ -49,6 +49,12 @@ Override any row by telling me the ID and what you want instead.
 | ID | Question | Chose | Why |
 | --- | --- | --- | --- |
 | A-1 | <question you didn't ask> | <choice> | <one line> |
+
+## Open items
+
+| ID | Item | Needs | Blocks done |
+| --- | --- | --- | --- |
+| O-1 | <deferred work, known gap, or unfixed risk> | <who or what resolves it> | yes / no |
 ```
 
 ## design.md
@@ -166,4 +172,12 @@ Delivers: <what works after this wave that did not before>
 Shared interfaces: <design.md section this wave builds to, or none>
 
 <task blocks, W<n>-T1..W<n>-Tm>
+
+## Decisions made during implementation
+
+<Added by `feature-implement`. Drop while empty.>
+
+## Open items
+
+<Added by `feature-implement`. Drop while empty.>
 ```
