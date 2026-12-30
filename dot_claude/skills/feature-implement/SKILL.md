@@ -64,10 +64,21 @@ For each finished task:
 2. Run the `test:` command yourself. Check the exit status, not the end of a
    pipe.
 3. Commit with the `commit-message` skill, using the task line's `commit:`
-   subject.
+   subject. End the message with a trailer `Task: <feature>/<task-id>`, after a
+   blank line: `Task: auth/W2-T3`. The header stays a plain conventional
+   commit, so commitlint passes. The task id is the one on the task line
+   (`W2-T3` in a wave, `T3` in a flat `tasks.md`). Trace with
+   `git log --name-only --grep '^Task: <feature>/<task-id>'` for a task's
+   files, `git log --grep '^Task: <feature>/'` for the feature, and
+   `git log --format='%h %(trailers:key=Task,valueonly) %s' -- <path>` for the
+   task behind each change to a file.
 4. Flip the checkbox and the wave count in the same commit.
 5. Commit the files the task names, and no others. Build output, caches, and
    editor files stay out.
+6. One task, one commit, and the `Task:` trailer appears on no other commit. A
+   task whose checkbox is `[x]` has a commit with its trailer: check with
+   `git log --grep '^Task: '` before you move on. Docs-only commits of the run
+   (the final `done` status) carry no trailer.
 
 ## 4. Decide, never ask
 

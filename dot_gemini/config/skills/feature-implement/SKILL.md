@@ -80,10 +80,21 @@ For each finished task:
 4. Fix each new finding in the task scope before the commit. Record an
    out-of-scope finding in the Decisions table.
 5. Commit with the task line's `commit:` subject (using Conventional Commits
-   format, e.g. `type(scope): subject`).
+   format, e.g. `type(scope): subject`). End the message with a trailer
+   `Task: <feature>/<task-id>`, after a blank line: `Task: auth/W2-T3`. The
+   header stays a plain conventional commit, so commitlint passes. The task id
+   is the one on the task line (`W2-T3` in a wave, `T3` in a flat `tasks.md`).
+   Trace with `git log --name-only --grep '^Task: <feature>/<task-id>'` for a
+   task's files, `git log --grep '^Task: <feature>/'` for the feature, and
+   `git log --format='%h %(trailers:key=Task,valueonly) %s' -- <path>` for the
+   task behind each change to a file.
 6. Flip the checkbox and the wave count in the same commit.
 7. Commit the files the task names, and no others. Build output, caches, and
    editor files stay out.
+8. One task, one commit, and the `Task:` trailer appears on no other commit. A
+   task whose checkbox is `[x]` has a commit with its trailer: check with
+   `git log --grep '^Task: '` before you move on. Docs-only commits of the run
+   (the final `done` status) carry no trailer.
 
 ## 4. Decide, never ask
 
