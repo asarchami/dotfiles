@@ -73,7 +73,7 @@ For each finished task:
    `Task: <feature>/<task-id>`, after a blank line: `Task: auth/W2-T3`. The
    header stays a plain conventional commit, so commitlint passes. The task id
    is the one on the task line (`W2-T3` in a wave, `T3` in a flat `tasks.md`).
-   Trace with `git log --name-only --grep '^Task: <feature>/<task-id>'` for a
+   Trace with `git log --name-only --grep '^Task: <feature>/<task-id>$'` for a
    task's files, `git log --grep '^Task: <feature>/'` for the feature, and
    `git log --format='%h %(trailers:key=Task,valueonly) %s' -- <path>` for the
    task behind each change to a file.
