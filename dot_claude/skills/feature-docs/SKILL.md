@@ -5,8 +5,9 @@ description: >
   design.md, tasks.md, plus waves/wave-<n>.md for parallel work, indexed in
   docs/README.md. Use whenever the user starts a feature, asks for a plan,
   spec, requirements, design doc or task list, wants work split into parallel
-  waves, or resumes a half-done feature ("pick up where we left off"). Also
-  use when another skill (brainstorming, writing-plans) is about to write a
+  waves, resumes a half-done feature ("pick up where we left off"), or
+  re-runs it with a feature name to review and refresh that feature's docs.
+  Also use when another skill (brainstorming, writing-plans) is about to write a
   spec or plan: its output belongs in these docs, never in docs/superpowers/
   or docs/specs/.
 ---
@@ -50,7 +51,8 @@ draft on the default branch.
 - Branch from the default branch after a pull.
 - Already on another branch: keep it and say so. Do not stack.
 - Dirty tree: stop and ask. Never stash or discard.
-- Resume: switch to the existing `feat/<feature>`.
+- Resume work: switch to the existing `feat/<feature>`. A review run never
+  switches (see Review run).
 - A new `R-` id means a new feature. A fix with no new requirement uses
   `fix/<name>` and gets no feature docs.
 
@@ -62,6 +64,40 @@ draft on the default branch.
 
 Status line in `requirements.md`: `draft` while being written or reviewed,
 `planned` when all three docs exist, `done` when every task is checked.
+
+## Review run
+
+The user runs this skill again and names a feature. Treat it as a review of
+that feature's docs, not a new feature.
+
+1. **Gate.** Run `git branch --show-current`. It must be `feat/<name>`, and
+   `docs/<name>/requirements.md` must exist. Otherwise do nothing: change no
+   file, switch no branch, and tell the user the current branch and which
+   feature it holds.
+2. **Review requirements and design.** Read both, the code they touch, and the
+   index row. Fix what you find in the docs themselves:
+   - gaps: a behaviour, edge case, error path, or constraint no `R-`, `N-`, or
+     `D-` covers; an `R-` or `N-` the design never mentions
+   - contradictions: between requirements, between a decision and a
+     requirement, or between design and the code as it stands
+   - design quality: it follows the language and project best-practice skills
+     and the rules in `CLAUDE.md`, names the real seams, and tests each
+     requirement with a command
+   - when the repo is indexed, use the `codescan` skill (`find_symbol`,
+     `get_impact`, `get_callers`) to check the current-state and blast-radius
+     claims, and to spot duplication the design should reuse
+3. **Tasks and waves.** After both docs hold, no approval stop. If `tasks.md`
+   does not exist, write it and any waves as usual. If it does, make it match
+   the docs: add tasks for new or changed `R-` and `N-`, update `Why`,
+   `Context`, and `Steps` where the design changed, drop tasks whose
+   requirement is gone, and redo the wave split and index counts. Never
+   uncheck a `[x]` task: add a new `[ ]` task for the changed part. A `done`
+   feature that gains a task goes back to `planned`.
+4. Apply the questions rules below. Record each change that matters as a row
+   in **Decisions made for you** or **Open items**, and run the coverage
+   check from "Before reporting back".
+5. Report: what you changed in requirements and design, what changed in tasks
+   and waves, and the decisions and open items you added.
 
 ## Questions: decide, ask only what blocks
 
