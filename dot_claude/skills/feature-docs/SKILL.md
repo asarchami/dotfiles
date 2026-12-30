@@ -43,10 +43,9 @@ Read it before writing the first doc.
 
 ## Branch before the first doc
 
-1. Draft `requirements.md`. Leave the name open until step 2.
-2. Name the branch `feat/<feature>`, the same name as `docs/<feature>/`.
-3. Create the branch here, then commit the draft on it. Never commit the draft
-   on the default branch.
+Draft `requirements.md`, then name the branch `feat/<feature>` (the name of
+`docs/<feature>/`), create it, and commit the draft there. Never commit the
+draft on the default branch.
 
 - Branch from the default branch after a pull.
 - Already on another branch: keep it and say so. Do not stack.
@@ -64,49 +63,35 @@ Read it before writing the first doc.
 Status line in `requirements.md`: `draft` while being written or reviewed,
 `planned` when all three docs exist, `done` when every task is checked.
 
-## Questions: ask only what blocks, decide the rest
+## Questions: decide, ask only what blocks
 
-Writing requirements surfaces many questions. Interrupting the user for each
-one stalls the work, and most have a defensible default. So sort every question
-into one of two buckets.
+Most questions have a defensible default, and asking stalls the work. Answer
+each from the code, the existing docs, what the user said, and best practice.
+A default you would defend in review is not a question: decide it and record
+it. Never ask to confirm an obvious choice.
 
-**Answer it yourself first.** Before any question, try to answer it from the
-code, the existing docs, what the user already said, and best practice. If you
-can name a default you would defend in review, it is not a question: decide it
-and record it. Never ask something the repo or common practice already answers,
-and never ask to confirm an obvious choice.
-
-**Ask now** only when all three hold:
+Ask only when all three hold:
 
 - the repo, the docs, and best practice do not settle it
-- the deciding fact is only in the user's head, or it is about scope or
-  behaviour the user owns
+- the deciding fact is only in the user's head, or it is scope or behaviour the
+  user owns
 - a wrong guess is costly to undo: data formats, public APIs, migrations,
-  deletions, security, privacy, cost, or anything touching other people or
-  systems
+  deletions, security, privacy, cost, or other people's systems
 
-A default that would contradict something the user said earlier also goes in
-this bucket.
+A default that contradicts something the user said earlier also counts. Gather
+every blocking question and ask them together in one `AskUserQuestion` call (up
+to 4, recommended option first).
 
-Gather all blocking questions first. Then ask them together in one
-`AskUserQuestion` call (up to 4, recommended option first). Do not ask them one
-at a time.
+Record every decided question in the **Decisions made for you** table at the
+end of `requirements.md`: the question, your choice, the alternative you
+rejected, a one-line why. It is the user's audit trail. They revisit it at the
+approval stop and raise any row they disagree with, so each row stands alone
+and no choice goes unrecorded. When unsure, decide and record.
 
-**Decide and record** everything else: naming, file placement, library choice
-between near-equals, edge-case handling with an obvious convention, ordering,
-and any scope or trade-off call that a reversible default covers. Pick what you
-would defend in review and keep going.
-
-Every decided question goes in the **Decisions made for you** table at the end
-of `requirements.md`: the question, what you chose, one-line why. The user
-reviews them all at the approval stop and can override any row cheaply. When
-unsure which bucket a question belongs in, decide it and record it. A recorded
-decision costs the user one glance; a needless question costs a context switch.
-
-The table is the user's audit trail. They return to it to revisit each choice
-and raise an issue with any row they disagree with. Write each row so it
-stands alone, with the real alternative you rejected, and leave no choice out
-of it.
+**Open items** are what a decision cannot close: work deferred, a known gap, a
+risk left unfixed, a step only the user can do. Record each in the **Open
+items** table in `requirements.md`. A fact that lives only in your reply is
+lost when the session ends.
 
 ## Size each doc to its job
 
@@ -166,6 +151,7 @@ to its reason.
 | `C-` | constraint | requirements |
 | `Q-` | question asked and answered by the user | requirements |
 | `A-` | decision made for the user (assumption) | requirements |
+| `O-` | open item: deferred, unresolved, or needs the user | requirements |
 | `D-` | design decision | design |
 
 ## Waves
@@ -176,8 +162,8 @@ files. Use `waves/wave-<n>.md` when either is true:
 - the feature has two or more parallel groups, or
 - the feature has more than 8 tasks.
 
-Otherwise keep every task in `tasks.md`. Apply the two checks rather than
-judging the feature small.
+Otherwise keep every task in `tasks.md`. Apply the two checks, not a feel for
+size.
 
 - Two tasks that touch one file go in different waves, so parallel agents
   never collide.
@@ -217,12 +203,12 @@ lines in `tasks.md` in this format, so it can update the counts:
 
 Check, then tell the user briefly:
 
-- work on `feat/<feature>`, proved by `git branch --show-current` and `ls docs`
-- index row exists once, status matches `requirements.md`
-- IDs cited in design and tasks exist in requirements
-- design covers current state, approach, edge cases, and testing
-- every task block has why, context, steps, and done-when
-- wave decision follows the two checks
+- work is on `feat/<feature>`, proved by `git branch --show-current` and `ls docs`
+- one index row, status matching `requirements.md`
+- cited IDs exist in requirements; design covers current state, approach, edge
+  cases, and testing
+- every task block has why, context, steps, and done-when; the wave decision
+  follows the two checks
 - the next task you name is the first unchecked one
-- how many questions you asked vs decided, and point them at the
-  **Decisions made for you** table
+- questions asked vs decided, pointing at **Decisions made for you**; each open
+  item you mention has a row in **Open items**

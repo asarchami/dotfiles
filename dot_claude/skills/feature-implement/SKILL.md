@@ -2,9 +2,10 @@
 name: feature-implement
 description: >
   Implement a planned feature to the end in one run with no questions to the
-  user. Run every task and wave in docs/<feature>/ on Sonnet subagents, decide
-  each open question by best judgment, and record the decision in the wave file
-  or tasks.md. Use when the user says "implement", "build it", "start
+  user, except that it refuses to start while planning open items remain. Run
+  every task and wave in docs/<feature>/ on Sonnet subagents, decide each open
+  question by best judgment, and record each decision and each open item in the
+  wave file or tasks.md. Use when the user says "implement", "build it", "start
   implementing", "run the tasks", "run the waves", "continue the feature", or
   resumes a feature whose docs are planned.
 ---
@@ -12,8 +13,9 @@ description: >
 # Feature implement
 
 Run every task and wave of a `planned` feature to `done` in one run. The user
-answers no questions during the run. The files are the source of truth, so any
-session can resume from them.
+answers no questions during the run, with one gate: the run does not start
+while `requirements.md` holds open items from planning (step 1.4). The files
+are the source of truth, so any session can resume from them.
 
 The format belongs to the `feature-docs` skill. The task block, the wave index,
 and the status line come from there. Read that skill before the first task.
@@ -24,31 +26,35 @@ and the status line come from there. Read that skill before the first task.
    names that branch. This skill never creates one.
 2. Read `requirements.md`, `design.md`, `tasks.md`, and every wave file.
 3. The status is not `planned`: stop. The user did not approve the docs.
-4. The user names no feature, and two or more features are `planned`: ask which
-   one. This is the only question.
-5. Resume at the first unchecked task. Check the file, not your memory.
-6. The tree is dirty: keep the work, add it to the task's commit, and note it in
+4. `requirements.md` holds a row in **Open items**: stop before the first task.
+   Planning left work that only the user can close. List each row (ID, item,
+   needs) in one reply and ask the user to close all of them. A row is closed
+   when the user has settled it and you have deleted it from the table, with a
+   `Q-` row in `requirements.md` where the answer shapes the work. Start only
+   when the table is empty or gone. Open items that `feature-implement` wrote
+   in a wave file or `tasks.md` do not block a resume.
+5. The user names no feature, and two or more features are `planned`: ask which
+   one. This and step 4 are the only questions.
+6. Resume at the first unchecked task. Check the file, not your memory.
+7. The tree is dirty: keep the work, add it to the task's commit, and note it in
    the report. Never stash or discard.
 
 ## 2. Delegate
 
 - Send each task that writes code to the Agent tool with `model: "sonnet"`,
-  whether it sits in a wave or in `tasks.md`. Delegate as much as possible.
+  in a wave or in `tasks.md`. Delegate as much as possible.
 - The main session keeps orchestration, diff review, integration and wiring
-  tasks, and commits.
-- A tiny single-file edit with nothing to parallelize: do it inline.
-- A finished agent fails verification: message that same agent with
-  `SendMessage` so it keeps its context, instead of spawning a new one.
-- One writer for each `files:` set. Two agents never write one file.
-- A wave: follow the `parallel-agent-waves` skill. Launch every task in one
-  message, in `files:` order.
-- Flat `tasks.md`: launch the tasks that touch different files together, in the
-  order of the file.
+  tasks, and commits. A tiny single-file edit with nothing to parallelize: do
+  it inline.
+- One writer for each `files:` set. A wave: follow the `parallel-agent-waves`
+  skill and launch every task in one message, in `files:` order. Flat
+  `tasks.md`: launch together the tasks that touch different files.
 - Give each agent its whole task block and the design sections it cites. The
-  `test:` command is the success signal. Tell the agent: make the test pass by
-  doing the task, never by weakening the test.
+  `test:` command is the success signal: make it pass by doing the task, never
+  by weakening the test.
 - Agents do not commit. Parallel commits on one branch collide.
-- A launch fails: do the task yourself, and note it in the report.
+- A finished agent fails verification: `SendMessage` the same agent so it keeps
+  its context. A launch fails: do the task yourself and note it in the report.
 
 ## 3. Verify and commit
 
@@ -69,20 +75,29 @@ You hold the user's authority for this run. Answer each question yourself.
 
 - Choose the option that is easiest to reverse.
 - Follow `design.md`, then `requirements.md`, then the code as it stands.
-- Record every decision in the **Decisions made during implementation** table at
-  the end of the wave file. No waves: at the end of `tasks.md`.
-- A decision that changes a requirement or a design: update that doc in the same
-  commit, and cite the change in the table.
+- Record every decision in the **Decisions made during implementation** table
+  at the end of the wave file, or of `tasks.md` when there are no waves.
+- A decision that changes a requirement or a design: update that doc in the
+  same commit and cite the change in the table.
 - A task needs a delete, a public interface change, or a data migration: choose
-  the narrowest safe version, and record it with its risk.
-- The design leaves a fact open: pick one, mark it proposed, and give it a
-  decision row.
+  the narrowest safe version and record it with its risk.
+- The design leaves a fact open: pick one, mark it proposed, give it a row.
 - Never wait for an answer. The report carries the decisions.
 
 ```text
 | Task | Decision | Why |
 | --- | --- | --- |
 | W2-T3 | Kept the old flag as an alias | Scripts in ci/ still pass it |
+```
+
+Record an **open item** for anything a decision cannot close: work deferred, a
+known gap, a risk left unfixed, a step only the user can do. Use the **Open
+items** table beside the decisions. Leave nothing only in the report.
+
+```text
+| ID | Item | Needs | Blocks done |
+| --- | --- | --- | --- |
+| W2-O1 | `/__comment` routes lack the origin guard | A follow-up feature | no |
 ```
 
 ## 5. Finish
@@ -93,8 +108,8 @@ You hold the user's authority for this run. Answer each question yourself.
   task that does not depend on it.
 - Every task carries `[x]`: set the status to `done` in `requirements.md` and in
   the `docs/README.md` index, in one commit.
-- A task carries `[!]`: the status stays `planned`, and each dependent decision
-  gets a row.
+- A task carries `[!]`, or an open item has `Blocks done` set to yes: the status
+  stays `planned`, and each dependent decision gets a row.
 
 ## 6. Report
 
@@ -102,7 +117,7 @@ Give the command and its output for each state, per the verification rules in
 `CLAUDE.md`.
 
 - tasks done of the total, and each blocked task with its reason
-- the number of decisions, and the file that holds the table
+- the number of decisions and of open items, and the file that holds the tables
 - the branch, the status, and the index row
 - each dirty-tree file you committed, if any
 
