@@ -71,21 +71,31 @@ Writing requirements surfaces many questions. Interrupting the user for each
 one stalls the work, and most have a defensible default. So sort every question
 into one of two buckets.
 
-**Ask now** when a wrong guess is expensive or not yours to make:
+**Answer it yourself first.** Before any question, try to answer it from the
+code, the existing docs, what the user already said, and best practice. If you
+can name a default you would defend in review, it is not a question: decide it
+and record it. Never ask something the repo or common practice already answers,
+and never ask to confirm an obvious choice.
 
-- scope or user-visible behaviour the user clearly owns and did not state
-- hard to reverse later: data formats, public APIs, migrations, deletions
-- security, privacy, cost, or anything touching other people or systems
-- two options with real trade-offs where the deciding fact is only in the
-  user's head
-- your default would contradict something the user said earlier
+**Ask now** only when all three hold:
+
+- the repo, the docs, and best practice do not settle it
+- the deciding fact is only in the user's head, or it is about scope or
+  behaviour the user owns
+- a wrong guess is costly to undo: data formats, public APIs, migrations,
+  deletions, security, privacy, cost, or anything touching other people or
+  systems
+
+A default that would contradict something the user said earlier also goes in
+this bucket.
 
 Gather all blocking questions first. Then ask them together in one `ask_question`
 call (up to 4, recommended option first). Do not ask them one at a time.
 
 **Decide and record** everything else: naming, file placement, library choice
-between near-equals, edge-case handling with an obvious convention, ordering.
-Pick the choice that you can defend in review. Then continue.
+between near-equals, edge-case handling with an obvious convention, ordering,
+and any scope or trade-off call that a reversible default covers. Pick what you
+would defend in review and keep going.
 
 Every decided question goes in the **Decisions made for you** table at the end
 of `requirements.md`. Give the question, your choice, and a one-line reason.
@@ -93,6 +103,11 @@ The user reviews the rows at the approval stop and can override any of them
 cheaply. When unsure which bucket a question belongs in, decide it and record
 it. A recorded decision costs the user one glance. A needless question costs a
 context switch.
+
+The table is the user's audit trail. They return to it to revisit each choice
+and raise an issue with any row they disagree with. Write each row so it
+stands alone, with the real alternative you rejected, and leave no choice out
+of it.
 
 ## Size each doc to its job
 
