@@ -127,6 +127,11 @@ done-when, and watch-outs (see the task block template). Write each block so
 an agent given only that block and the design sections it cites could finish
 the task.
 
+Every `R-` and `N-` in requirements must be covered by at least one task, and
+every task's `Why:` line must cite at least one `R-` or `N-`. A requirement no
+task cites is unplanned work. A task that cites none is scope nobody asked for:
+cut it or add the requirement.
+
 For all three:
 
 - Only include sections that have entries. No empty headings, no "N/A".
@@ -208,6 +213,10 @@ Check, then tell the user briefly:
   cases, and testing
 - every task block has why, context, steps, and done-when; the wave decision
   follows the two checks
+- every `R-` and `N-` appears in a task's `Why:` line, and every task cites one;
+  prove it with
+  `for id in $(grep -oE '\b[RN]-[0-9]+' requirements.md | sort -u); do grep -rqE "Why:.*\b$id\b" tasks.md waves 2>/dev/null || echo "uncovered $id"; done`
+  which prints nothing
 - the next task you name is the first unchecked one
 - questions asked vs decided, pointing at **Decisions made for you**; each open
   item you mention has a row in **Open items**

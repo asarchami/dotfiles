@@ -66,8 +66,11 @@ rg -n '§[0-9]+|Task [0-9]+|section [0-9]' --glob '!node_modules'
 Put the inventory in the reply as one table: old path, new path, action. The
 user then approves, edits, or refuses rows. This is the only planned stop.
 
-Ask with `ask_user` only when a row is a real choice: two old files claim one
-new name, or a doc has no obvious home. Decide the rest and mark the row.
+Answer each question from the old docs, the code, and best practice first. Ask
+with `ask_user` only when none of them settles it and a wrong guess is
+costly to undo: two old files claim one new name, or a doc has no obvious
+home. Never ask to confirm an obvious choice. Decide the rest, mark the row,
+and record it in **Decisions made for you**.
 
 ## 3. Move
 
@@ -96,6 +99,16 @@ takes one of three fills:
 2. the line `No source in the old docs` and a decision ID
 3. a new row in **Decisions made for you**
 
+Every choice you make for the user goes in the **Decisions made for you** table
+in `requirements.md`: the question, your choice, the alternative you rejected,
+a one-line why. It is the user's audit trail, so leave no choice out of it.
+
+An **open item** is work or a fact the old docs leave unresolved that only the
+user can close: deferred work, a known gap, a risk left unfixed. Give each an
+`O-` row in the **Open items** table in `requirements.md`. `feature-implement`
+and `feature-verify` refuse to run while that table has rows, so add a row only
+when the user must act. Settle everything else yourself.
+
 A file, a function, a type, a column, or a test that no source names is a new
 fact. Write it as a decision row with an ID, and mark it proposed in the
 design. Leave it out when it does not earn a decision.
@@ -107,6 +120,13 @@ the detail the old ticket held. A sub-bullet with no source is left out, not
 guessed. A `test` command that no old doc names is a decision row, and the
 task line says `test: TBD` until the user confirms it. A checked old ticket
 stays `[x]`.
+
+Every task's `Why:` line cites at least one `R-` or `N-`, and every `R-` and
+`N-` in `requirements.md` appears in some task's `Why:` line. Take the link from
+the old ticket when it names a requirement. A ticket that names none and holds
+behaviour gets a new `R-` row, marked proposed with a decision row. A
+requirement with no old task gets a task: `[x]` when the code already does it
+(name the file in `files:`), `[ ]` otherwise.
 
 Write the wave index lines in `tasks.md` in the format `feature-implement`
 updates:
@@ -136,7 +156,8 @@ which choice you made.
 ## 5. Do not invent
 
 A migration copies facts. The old docs and the code hold those facts. When a
-fact is missing, take fill 2 or 3 from section 4. Never write a guess as a
+fact is missing, take fill 2 or 3 from section 4, or an **Open items** row when
+only the user can supply it. Never write a guess as a
 fact. A guessed column, file, or exit code outlives the guess and misleads the
 next session.
 
@@ -145,7 +166,8 @@ next session.
 The status carries the `feature-docs` meaning and nothing else. `planned` means
 the three docs exist. `done` means every task carries `[x]`. Most old features
 land on `planned`, because their tasks stay open. Copy that value into the
-index row.
+index row. A feature whose **Open items** table has rows cannot run
+`feature-implement`, so tell the user to close them first.
 
 ## 7. Order of work
 
@@ -184,6 +206,10 @@ Then check:
 - Every coverage row has a landed path or a reason.
 - Every `docs/<feature>/` holds `requirements.md`.
 - Every index row matches a status line.
+- Every `R-` and `N-` is cited by a task, and every task cites one. This prints
+  nothing, run in each `docs/<feature>/`:
+  `for id in $(grep -oE '\b[RN]-[0-9]+' requirements.md | sort -u); do grep -rqE "Why:.*\b$id\b" tasks.md waves 2>/dev/null || echo "uncovered $id"; done`
+- Every open item you report has a row in **Open items**.
 - Each task line is on one line and carries a test command, or `TBD` with a
   decision row.
 - Every `docs/<feature>/` with waves holds index lines in the format above.
