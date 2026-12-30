@@ -100,6 +100,9 @@ from `tasks.md` / `waves/wave-*.md` that the workspace command does not cover.
 4. No **Open items** row is left in `requirements.md`, a wave file, or
    `tasks.md`, except a row the user chose to fix now. A feature with an open
    row never gets `PASS`.
+5. Every `R-*` and `N-*` in `requirements.md` appears in the `Why:` line of at
+   least one task, and every task's `Why:` cites one. An uncovered requirement
+   or a task with no requirement is a Fix List item.
 
 ## 6. Verdict and report
 
